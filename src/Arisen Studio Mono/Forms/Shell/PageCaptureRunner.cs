@@ -226,6 +226,10 @@ namespace ArisenStudio.Shell
                 {
                     Console.WriteLine(line);
                 }
+                foreach (string line in ArisenStudio.Controls.AppFonts.BoldMeasureLines())
+                {
+                    Console.WriteLine(line);
+                }
                 ArisenStudio.Controls.AppFonts.DescribeLabels(page, line => Console.WriteLine(line));
 
                 string problem = SaveShell(shell, Path.Combine(target, key + ".png"));

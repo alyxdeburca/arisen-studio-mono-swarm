@@ -26,6 +26,20 @@ namespace ArisenStudio.Controls
             ImageScalingSize = new Size(Font.Height, Font.Height);
         }
 
+        /// <summary>Mono draws a 1 px frame inside the strip's own paint; paint it over with the background (CI runs 41, 43).</summary>
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            Rectangle r = ClientRectangle;
+            if (e.Graphics != null && r.Width >= 3 && r.Height >= 3)
+            {
+                using (Pen pen = new Pen(BackColor))
+                {
+                    e.Graphics.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
+                }
+            }
+        }
+
         /// <summary>
         /// Adds a button to the strip.
         /// </summary>

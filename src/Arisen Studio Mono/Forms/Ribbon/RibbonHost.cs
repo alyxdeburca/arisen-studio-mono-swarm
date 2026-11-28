@@ -182,7 +182,7 @@ namespace ArisenStudio.Shell
                 return null;
             }
 
-            ToolStrip strip = new ToolStrip
+            ToolStrip strip = new BorderlessStrip
             {
                 Dock = DockStyle.None,
                 AutoSize = true,
@@ -304,6 +304,33 @@ namespace ArisenStudio.Shell
         // (Windows: flat ribbon buttons). CI run 41 showed every strip's border empty and still a box the size of each strip, so
         // the professional base class was the suspect: this class paints only the background, the active button fill, the
         // item text and the item image, and nothing else. Shared with the status strip (ShellForm).
+        /// <summary>
+        /// A ToolStrip that paints over the 1 px frame Mono draws around it inside its own paint (CI runs 41 and 43: every strip
+        /// reports no border and a renderer that paints none, yet each group still showed a light box; the capture was identical after the
+        /// renderer was replaced). After the base paint, the outer 1 px edge is filled with the strip's background.
+        /// </summary>
+        internal sealed class BorderlessStrip : ToolStrip
+        {
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                base.OnPaint(e);
+                OverpaintFrame(e.Graphics, ClientRectangle, BackColor);
+            }
+
+            internal static void OverpaintFrame(Graphics g, Rectangle r, Color back)
+            {
+                if (g == null || r.Width < 3 || r.Height < 3)
+                {
+                    return;
+                }
+
+                using (Pen pen = new Pen(back))
+                {
+                    g.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
+                }
+            }
+        }
+
         internal sealed class BorderlessRenderer : ToolStripRenderer
         {
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)

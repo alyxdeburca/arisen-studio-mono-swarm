@@ -236,6 +236,86 @@ namespace ArisenStudio.Controls
             }
         }
 
+        /// <summary>
+        /// Bold test for the CI log (run 43: Font.Bold is set but the headings draw regular). For the current family, 'DejaVu Sans' and
+        /// 'Open Sans', the same sample is measured and drawn in regular and bold, through GDI+ (Graphics.DrawString, GenericTypographic)
+        /// and through TextRenderer, on a 300x60 white bitmap. The line gives the width and the count of dark pixels for each. If bold is
+        /// drawn, its width and dark count are larger than regular. Never throws.
+        /// </summary>
+        public static string[] BoldMeasureLines()
+        {
+            const string sample = "Our Favorite Games";
+            string[] families = { Family, "DejaVu Sans", "Open Sans" };
+            List<string> lines = new List<string>();
+            foreach (string family in families)
+            {
+                try
+                {
+                    using (Font regular = new Font(family, 11F, FontStyle.Regular, GraphicsUnit.Point))
+                    using (Font bold = new Font(family, 11F, FontStyle.Bold, GraphicsUnit.Point))
+                    using (Bitmap probe = new Bitmap(300, 60))
+                    using (Graphics g = Graphics.FromImage(probe))
+                    {
+                        float gdiRegularWidth = g.MeasureString(sample, regular, int.MaxValue, StringFormat.GenericTypographic).Width;
+                        float gdiBoldWidth = g.MeasureString(sample, bold, int.MaxValue, StringFormat.GenericTypographic).Width;
+                        int gdiRegularDark = GdiDarkPixels(sample, regular);
+                        int gdiBoldDark = GdiDarkPixels(sample, bold);
+                        int textRegularWidth = TextRenderer.MeasureText(sample, regular).Width;
+                        int textBoldWidth = TextRenderer.MeasureText(sample, bold).Width;
+                        int textRegularDark = TextDarkPixels(sample, regular);
+                        int textBoldDark = TextDarkPixels(sample, bold);
+                        lines.Add("FONT-BOLD family=" + family
+                            + " gdi-width regular=" + gdiRegularWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                            + " bold=" + gdiBoldWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                            + " gdi-dark regular=" + gdiRegularDark + " bold=" + gdiBoldDark
+                            + " text-width regular=" + textRegularWidth + " bold=" + textBoldWidth
+                            + " text-dark regular=" + textRegularDark + " bold=" + textBoldDark);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    lines.Add("FONT-BOLD family=" + family + " failed " + ex.GetType().Name + ": " + ex.Message);
+                }
+            }
+            return lines.ToArray();
+        }
+
+        private static int GdiDarkPixels(string text, Font font)
+        {
+            using (Bitmap probe = new Bitmap(300, 60))
+            using (Graphics g = Graphics.FromImage(probe))
+            {
+                g.Clear(Color.White);
+                g.DrawString(text, font, Brushes.Black, new PointF(2F, 10F), StringFormat.GenericTypographic);
+                return CountDark(probe);
+            }
+        }
+
+        private static int TextDarkPixels(string text, Font font)
+        {
+            using (Bitmap probe = new Bitmap(300, 60))
+            using (Graphics g = Graphics.FromImage(probe))
+            {
+                g.Clear(Color.White);
+                TextRenderer.DrawText(g, text, font, new Point(2, 10), Color.Black, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                return CountDark(probe);
+            }
+        }
+
+        private static int CountDark(Bitmap bitmap)
+        {
+            int dark = 0;
+            for (int y = 0; y < bitmap.Height; y++)
+            {
+                for (int x = 0; x < bitmap.Width; x++)
+                {
+                    Color c = bitmap.GetPixel(x, y);
+                    if (c.R < 128) dark++;
+                }
+            }
+            return dark;
+        }
+
         /// <summary>One line per label under the root: its text, font family, style and size (for the capture log). Never throws.</summary>
         public static void DescribeLabels(Control root, System.Action<string> write)
         {
