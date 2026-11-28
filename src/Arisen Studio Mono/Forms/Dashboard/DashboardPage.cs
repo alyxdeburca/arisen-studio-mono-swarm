@@ -928,6 +928,16 @@ namespace ArisenStudio.Forms.Dashboard
                 announcementsItemsHost.Visible = true;
                 announcementsItemsHost.BringToFront();
             }
+
+            // CI run 32 (PAGE-CAPTURE-ANN): the control tree is right (placeholder hidden, host docked over the full body) but the
+            // screen still showed the old placeholder pixels on the left, with the item only painted where it had been invalidated
+            // on the right. Mono does not repaint the area of a control that was just hidden, so repaint the whole body.
+            Control body = announcementsItemsHost.Parent;
+            if (body != null)
+            {
+                body.PerformLayout();
+                body.Invalidate(true);
+            }
         }
 
         private void ButtonPrevious_Click(object sender, EventArgs e)
