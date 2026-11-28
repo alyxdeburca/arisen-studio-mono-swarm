@@ -179,6 +179,7 @@ namespace ArisenStudio.Shell
 
                 shell.PerformLayout();
                 Pump(shell);
+                Console.WriteLine("PAGE-CAPTURE-SCROLLBARS " + key + " " + ArisenStudio.Controls.NativeScrollBarSkin.Describe());
 
                 Control page = ActivePage(shell);
                 if (page == null)

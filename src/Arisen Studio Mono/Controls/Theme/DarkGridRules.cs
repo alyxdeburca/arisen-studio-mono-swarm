@@ -36,19 +36,71 @@ namespace ArisenStudio.Controls
             return parts & ~DataGridViewPaintParts.Focus;
         }
 
-        /// <summary>Hooks the cell painting that leaves the focus rectangle out. Safe to call twice (the handler is added once).</summary>
-        public static void Hook(DataGridView grid)
+        // The colours a skin gives the picture columns, kept per grid so the ColumnAdded handler can use them.
+        private sealed class ImageColours
+        {
+            public Color Text;
+            public Color Selection;
+            public Color Header;
+        }
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DataGridView, ImageColours> ColoursOf =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<DataGridView, ImageColours>();
+
+        /// <summary>
+        /// Gives a picture column the skin's row and header colours. On Mono a DataGridViewImageColumn kept the stock white
+        /// (CI run 8: the Icon column of the list pages). Only colours are set; widths and data bindings are untouched. Never throws.
+        /// </summary>
+        public static void StyleColumn(DataGridViewColumn column, Color text, Color selection, Color header)
+        {
+            if (!(column is DataGridViewImageColumn))
+            {
+                return;
+            }
+
+            column.DefaultCellStyle.BackColor = RowBack(false);
+            column.DefaultCellStyle.ForeColor = text;
+            column.DefaultCellStyle.SelectionBackColor = selection;
+            column.HeaderCell.Style.BackColor = header;
+            column.HeaderCell.Style.ForeColor = text;
+        }
+
+        /// <summary>Hooks the cell painting that leaves the focus rectangle out, and styles picture columns added later. Safe to call twice.</summary>
+        public static void Hook(DataGridView grid, Color text, Color selection, Color header)
         {
             if (grid == null) return;
             grid.CellPainting -= OnCellPainting;
             grid.CellPainting += OnCellPainting;
+            ColoursOf.Remove(grid);
+            ColoursOf.Add(grid, new ImageColours { Text = text, Selection = selection, Header = header });
+            grid.ColumnAdded -= OnColumnAdded;
+            grid.ColumnAdded += OnColumnAdded;
         }
 
-        /// <summary>Removes the hook added by <see cref="Hook" />.</summary>
+        /// <summary>Removes the hooks added by <see cref="Hook" />.</summary>
         public static void Unhook(DataGridView grid)
         {
             if (grid == null) return;
             grid.CellPainting -= OnCellPainting;
+            grid.ColumnAdded -= OnColumnAdded;
+            ColoursOf.Remove(grid);
+        }
+
+        private static void OnColumnAdded(object sender, DataGridViewColumnEventArgs e)
+        {
+            try
+            {
+                DataGridView grid = sender as DataGridView;
+                ImageColours colours;
+                if (grid != null && e.Column != null && ColoursOf.TryGetValue(grid, out colours))
+                {
+                    StyleColumn(e.Column, colours.Text, colours.Selection, colours.Header);
+                }
+            }
+            catch (Exception)
+            {
+                // A column that cannot be styled keeps the stock colours; it must not break the grid.
+            }
         }
 
         private static void OnCellPainting(object sender, DataGridViewCellPaintingEventArgs e)

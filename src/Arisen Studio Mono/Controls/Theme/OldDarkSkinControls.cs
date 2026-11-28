@@ -191,6 +191,9 @@ namespace ArisenStudio.Controls
                 tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
                 tabs.DrawItem -= OnTabDrawItem;
                 tabs.DrawItem += OnTabDrawItem;
+                // The strip beside and behind the tabs is not drawn by DrawItem; on Mono it stays the light system colour.
+                tabs.Paint -= OnTabsPaint;
+                tabs.Paint += OnTabsPaint;
 
                 object seen;
                 if (!OwnerDrawnTabs.TryGetValue(tabs, out seen))
@@ -210,6 +213,35 @@ namespace ArisenStudio.Controls
             if (tabs != null)
             {
                 DrawTab(tabs, e);
+            }
+        }
+
+        // Fills the tab strip (the area above the page, behind the tabs) with the skin's panel colour when the skin is on.
+        // With the skin off nothing is drawn, so the stock strip shows. Never throws.
+        private static void OnTabsPaint(object sender, PaintEventArgs e)
+        {
+            try
+            {
+                TabControl tabs = sender as TabControl;
+                if (tabs == null || !OldDarkSkin.Enabled || tabs.TabCount == 0)
+                {
+                    return;
+                }
+
+                int stripHeight = tabs.DisplayRectangle.Top;
+                if (stripHeight <= 0)
+                {
+                    return;
+                }
+
+                using (SolidBrush strip = new SolidBrush(OldDarkSkin.Panel))
+                {
+                    e.Graphics.FillRectangle(strip, new Rectangle(0, 0, tabs.Width, stripHeight));
+                }
+            }
+            catch (Exception)
+            {
+                // A failed paint of the strip keeps the stock strip; it must never break the page.
             }
         }
 

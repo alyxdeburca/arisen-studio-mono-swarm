@@ -62,7 +62,7 @@ jobs:
         run: |
           mkdir -p captures/forms && sudo chmod -R 777 captures
           for f in ReportIssueDialog PackagesFaqDialog EditLoginDialog DataViewDialog RequestModsDialog SortOptionsDialog BackupFileDialog ListViewDialog EasterEgg PackageDialog ApplicationDialog CustomModDialog GameModDialog GameSaveDialog GameTrainersDialog HomebrewDialog HomebrewXboxDialog ResourceDialog ConnectionsDialog NewProfileDialog NewCustomDialog SetupWizardDialog GameCheatsDialog GamePatchesDialog GameRegions XboxHDKey GameUpdatesFinder Ps3BackupFilesManager Ps3BootPluginsEditor Ps3ConsoleManager Ps3GameLauncher Ps3PackageFilesManager Ps3TakeScreenshot XboxConsoleManager XboxDashlaunchEditor XboxGameLauncher XboxGameSaveResigner XboxModuleLoader XboxNeighborhoodEditor XboxTakeScreenshot XboxXuidGameSpoofer TransferDialog; do
-            echo "== $f"; docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --form $f --capture /work/captures/forms 2>&1 | tail -8 || true
+            echo "== $f"; docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --form $f --capture /work/captures/forms/$f.png 2>&1 | tail -8 || true
           done 2>&1 | tee logs/06-smoke-forms.log
           ls -la captures/forms | tee -a logs/06-smoke-forms.log
       - name: Collect build logs

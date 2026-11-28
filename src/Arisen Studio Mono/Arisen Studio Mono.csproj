@@ -571,6 +571,7 @@
     <Compile Include="Tests\SelfCheck\GridSkinChecks.cs" />
     <Compile Include="Tests\SelfCheck\DecisionChecksBalthus.cs" />
     <Compile Include="Tests\SelfCheck\SkinIsolationChecks.cs" />
+    <Compile Include="Tests\SelfCheck\ScreenFixChecks.cs" />
     <Compile Include="Tests\SelfCheck\InstallRulesChecks.cs" />
     <Compile Include="Tests\SelfCheck\DownloadsTotalChecks.cs" />
     <Compile Include="Tests\SelfCheck\DecisionRowsChecks.cs" />

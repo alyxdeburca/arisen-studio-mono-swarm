@@ -12,6 +12,26 @@ namespace ArisenStudio.Controls
     /// </summary>
     internal static class NativeScrollBarSkin
     {
+        // Counters for the CI capture log (read with Describe). Cumulative for the process; written only on the UI thread.
+        private static int _controlsSeen;
+        private static int _barsFound;
+        private static int _lastControlBars;
+
+        /// <summary>Controls passed to TryRecolour so far.</summary>
+        public static int ControlsSeen { get { return _controlsSeen; } }
+
+        /// <summary>ScrollBar fields found and recoloured so far, over all controls.</summary>
+        public static int BarsFound { get { return _barsFound; } }
+
+        /// <summary>The number of bars found on the last control passed to TryRecolour.</summary>
+        public static int LastControlBars { get { return _lastControlBars; } }
+
+        /// <summary>One line for a capture log: "NativeScrollBarSkin: controls N, bars found M, last control K". Never throws.</summary>
+        public static string Describe()
+        {
+            return "NativeScrollBarSkin: controls " + _controlsSeen + ", bars found " + _barsFound + ", last control " + _lastControlBars;
+        }
+
         public static int TryRecolour(Control control)
         {
             if (control == null)
@@ -19,6 +39,7 @@ namespace ArisenStudio.Controls
                 return 0;
             }
 
+            _controlsSeen++;
             int found = 0;
 
             try
@@ -50,6 +71,8 @@ namespace ArisenStudio.Controls
                 // A control that hides its fields from reflection keeps the stock bars.
             }
 
+            _lastControlBars = found;
+            _barsFound += found;
             return found;
         }
     }

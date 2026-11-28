@@ -117,21 +117,24 @@ namespace ArisenStudio.Forms.Pages
             pickerDate.Width = Math.Max(110, TextRenderer.MeasureText("00/00/0000 ", pickerDate.Font).Width + 40);
             pickerDate.ValueChanged += Filter_Changed;
 
-            // Old PanelInstalledFilesFilters: 84 px high (MainWindow.Designer.cs:4612). Labels sit at y 13, editors at y 38, each at
-            // the old x: Platform label (-3,13) combo (0,38); Category (131,13) (135,38); Name (407,13) (411,38);
-            // Type (821,13) (824,38); Region (964,13) (967,38); Version (1088,13) (1091,38) (:4933-5027, :4900-5097).
-            // The total-files and installed-on groups start at (1187,13) and (1293,13) (:4835, :4871).
-            // Fixed positions, not a flow, as the old designer had.
-            Panel filters = new Panel();
+            // Old PanelInstalledFilesFilters (MainWindow.Designer.cs:4612) placed each filter at a fixed x in a wider page
+            // (Platform -3/0 ... Version 1088/1091, Total files 1187, Installed on 1293). Those values are only in this comment now.
+            // CI run 8 (1288 px window): the fixed x positions above come from a wider designer page, so Version, Total Files and
+            // Installed On ran off the right edge. The filters are now a wrapping flow in the same order, with the same widths: a
+            // narrow window moves the last filters onto a second row instead of clipping them. The fixed x values are not used.
+            FlowLayoutPanel filters = new FlowLayoutPanel();
             filters.Dock = DockStyle.Top;
-            filters.Height = 84;
+            filters.AutoSize = true;
+            filters.WrapContents = true;
+            filters.FlowDirection = FlowDirection.LeftToRight;
+            filters.Padding = new Padding(4, 8, 4, 4);
 
-            PlaceFilter(filters, labelPlatform, comboPlatform, -3, 0);
-            PlaceFilter(filters, labelCategory, comboCategory, 131, 135);
-            PlaceFilter(filters, labelName, textName, 407, 411);
-            PlaceFilter(filters, labelModType, comboModType, 821, 824);
-            PlaceFilter(filters, labelRegion, comboRegion, 964, 967);
-            PlaceFilter(filters, labelVersion, comboVersion, 1088, 1091);
+            AddFilter(filters, labelPlatform, comboPlatform);
+            AddFilter(filters, labelCategory, comboCategory);
+            AddFilter(filters, labelName, textName);
+            AddFilter(filters, labelModType, comboModType);
+            AddFilter(filters, labelRegion, comboRegion);
+            AddFilter(filters, labelVersion, comboVersion);
 
             // Total files: the check box on top, the count and the mode button under it (old :4663, :4835).
             FlowLayoutPanel filesBox = new FlowLayoutPanel();
@@ -143,7 +146,6 @@ namespace ArisenStudio.Forms.Pages
             filesCell.FlowDirection = FlowDirection.TopDown;
             filesCell.WrapContents = false;
             filesCell.AutoSize = true;
-            filesCell.Location = new System.Drawing.Point(1187, 13);
             filesCell.Controls.Add(checkTotalFiles);
             filesCell.Controls.Add(filesBox);
             filters.Controls.Add(filesCell);
@@ -158,7 +160,6 @@ namespace ArisenStudio.Forms.Pages
             dateCell.FlowDirection = FlowDirection.TopDown;
             dateCell.WrapContents = false;
             dateCell.AutoSize = true;
-            dateCell.Location = new System.Drawing.Point(1293, 13);
             dateCell.Controls.Add(labelDate);
             dateCell.Controls.Add(dateBox);
             filters.Controls.Add(dateCell);
@@ -252,19 +253,6 @@ namespace ArisenStudio.Forms.Pages
         }
 
         // ---- filters ----
-
-        /// <summary>
-        /// Places a filter label at y 13 and its editor at y 38, at the old designer's x (MainWindow.Designer.cs:4900-5097).
-        /// A negative label x (the Platform label is at -3 in the old designer) is clamped to 0.
-        /// </summary>
-        private static void PlaceFilter(Panel parent, Control label, Control editor, int labelX, int editorX)
-        {
-            label.AutoSize = true;
-            label.Location = new System.Drawing.Point(Math.Max(0, labelX), 13);
-            editor.Location = new System.Drawing.Point(editorX, 38);
-            parent.Controls.Add(label);
-            parent.Controls.Add(editor);
-        }
 
         private static void AddFilter(FlowLayoutPanel parent, Control label, Control editor)
         {

@@ -103,8 +103,10 @@ namespace ArisenStudio.Shell
         }
 
         /// <summary>
-        /// Adds a group box to a tab page and returns its strip. The caption is shown under the group's commands. An unknown
-        /// tab gives null, and the caller keeps its commands where they were.
+        /// Adds a group to a tab page and returns its command strip. The group is a column: the strip (the buttons, each with
+        /// its icon above its caption) and the group caption under it. The column is sized by the buttons (AutoSize), so the
+        /// buttons are shown at their real size. A thin separator is drawn on the group's right edge. An unknown tab gives null,
+        /// and the caller keeps its commands where they were.
         /// </summary>
         public ToolStrip AddGroup(string tab, string caption)
         {
@@ -114,62 +116,54 @@ namespace ArisenStudio.Shell
                 return null;
             }
 
-            // The commands (strip, row 0) and the caption (label, row 1) are rows of a table, not docked panels: CI run 7 showed a
-            // docked body with width 0 and no buttons. Each row fills the column, and the column is sized by the strip's items.
             ToolStrip strip = new ToolStrip
             {
-                Dock = DockStyle.Fill,
+                Dock = DockStyle.None,
                 AutoSize = true,
                 GripStyle = ToolStripGripStyle.Hidden,
                 ImageScalingSize = new Size(32, 32),
                 Font = Font,
-                Padding = new Padding(4, 0, 4, 0)
+                Padding = new Padding(4, 0, 4, 0),
+                BackColor = BackColor
             };
 
             Label label = new Label
             {
                 Text = caption ?? string.Empty,
-                Dock = DockStyle.Fill,
                 AutoSize = false,
+                Height = Font.Height + 4,
                 TextAlign = ContentAlignment.MiddleCenter,
                 UseMnemonic = false,
-                Font = Font
+                Font = Font,
+                BackColor = BackColor
             };
 
-            TableLayoutPanel body = new TableLayoutPanel
+            // The caption is as wide as the commands above it, so it is centred under them.
+            strip.SizeChanged += delegate { label.Width = strip.Width; };
+
+            FlowLayoutPanel column = new FlowLayoutPanel
             {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 1,
-                RowCount = 2,
                 Margin = Padding.Empty,
-                Padding = Padding.Empty
+                Padding = new Padding(0, 0, 1, 0)
             };
-            _ = body.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            _ = body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            _ = body.RowStyles.Add(new RowStyle(SizeType.Absolute, Font.Height + 4));
-            body.Controls.Add(strip, 0, 0);
-            body.Controls.Add(label, 0, 1);
+            column.Controls.Add(strip);
+            column.Controls.Add(label);
 
-            // The group is a two-column table: the body and a 1 px separator column whose cell fills the full row height.
-
-            Panel separator = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = OldDarkSkin.Border };
-
-            TableLayoutPanel group = new TableLayoutPanel
+            // The separator: a 1 px line on the right edge, in the padding the column keeps for it.
+            column.Paint += delegate (object sender, PaintEventArgs e)
             {
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                ColumnCount = 2,
-                RowCount = 1,
-                Margin = Padding.Empty,
-                Padding = Padding.Empty
+                using (Pen pen = new Pen(OldDarkSkin.Border))
+                {
+                    int x = column.ClientSize.Width - 1;
+                    e.Graphics.DrawLine(pen, x, 0, x, column.ClientSize.Height);
+                }
             };
-            _ = group.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            _ = group.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 1F));
-            _ = group.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            group.Controls.Add(body, 0, 0);
-            group.Controls.Add(separator, 1, 0);
-            page.Controls.Add(group);
+
+            page.Controls.Add(column);
             return strip;
         }
 

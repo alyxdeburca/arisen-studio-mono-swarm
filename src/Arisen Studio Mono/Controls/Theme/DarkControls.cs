@@ -23,6 +23,16 @@ namespace ArisenStudio.Controls
             return enabled ? OldDarkSkin.Input : OldDarkSkin.Panel;
         }
 
+        /// <summary>
+        /// The colour painted behind a dark check or radio: the parent's colour when the parent has an opaque one, else the control's own.
+        /// Transparent and empty colours never paint (they would clear to nothing). Pure.
+        /// </summary>
+        public static Color PaintBack(Color parentBack, Color ownBack)
+        {
+            bool usable = parentBack != Color.Empty && parentBack != Color.Transparent && parentBack.A == 255;
+            return usable ? parentBack : ownBack;
+        }
+
         public static Color BoxBorder(bool enabled)
         {
             return enabled ? OldDarkSkin.Border : OldDarkSkin.Disabled;
@@ -95,7 +105,8 @@ namespace ArisenStudio.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.Clear(BackColor);
+            // The row behind the box and the label is the parent's colour (a group or panel), not the control's own default.
+            g.Clear(DarkControlPalette.PaintBack(Parent == null ? Color.Empty : Parent.BackColor, BackColor));
 
             Rectangle box = DarkControlPalette.BoxRectangle(ClientSize.Height);
             using (SolidBrush back = new SolidBrush(DarkControlPalette.BoxBack(Enabled)))
@@ -151,7 +162,7 @@ namespace ArisenStudio.Controls
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.Clear(BackColor);
+            g.Clear(DarkControlPalette.PaintBack(Parent == null ? Color.Empty : Parent.BackColor, BackColor));
 
             Rectangle box = DarkControlPalette.BoxRectangle(ClientSize.Height);
             using (SolidBrush back = new SolidBrush(DarkControlPalette.BoxBack(Enabled)))

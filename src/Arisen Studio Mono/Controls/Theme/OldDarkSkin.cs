@@ -1022,8 +1022,16 @@ namespace ArisenStudio.Controls
                 grid.ColumnHeadersDefaultCellStyle.Padding = DarkGridRules.CellPadding();
             }
 
-            // No focus rectangle on the cells (the Windows grid shows none in the selected row).
-            DarkGridRules.Hook(grid);
+            // Picture columns (the list pages' Icon column) keep their own cell and header styles on Mono and stayed white: give each
+            // one the skin's row and header colours explicitly. Only the back and fore colours are set (the page's column width is kept).
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                DarkGridRules.StyleColumn(column, Text, Selection, HeaderBack);
+            }
+
+            // No focus rectangle on the cells (the Windows grid shows none in the selected row). The hook also styles picture
+            // columns that are added later (a page binds its data after the skin has run).
+            DarkGridRules.Hook(grid, Text, Selection, HeaderBack);
         }
 
         private static void RevertTree(Control control)

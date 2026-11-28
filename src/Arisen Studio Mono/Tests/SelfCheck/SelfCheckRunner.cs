@@ -187,6 +187,7 @@ namespace ArisenStudio.Tests.SelfCheck
             GridSkinChecks.AddTo(cases);
             DecisionChecksBalthus.AddTo(cases);
             SkinIsolationChecks.AddTo(cases);
+            ScreenFixChecks.AddTo(cases);
             InstallRulesChecks.AddTo(cases);
             Ps4UsbCopyChecks.AddTo(cases);
             DownloadsTotalChecks.AddTo(cases);

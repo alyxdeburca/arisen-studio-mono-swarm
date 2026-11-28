@@ -453,7 +453,19 @@ namespace ArisenStudio
             {
                 using (Bitmap b = new Bitmap(f.Width, f.Height))
                 {
-                    f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height));
+                    try
+                    {
+                        f.DrawToBitmap(b, new Rectangle(0, 0, f.Width, f.Height));
+                    }
+                    catch (ArgumentException)
+                    {
+                        // Mono's DrawToBitmap can throw GDI+ InvalidParameter for a child it cannot draw (CI run 5 on the shell);
+                        // copy the pixels the shown form really painted instead.
+                        using (Graphics screen = Graphics.FromImage(b))
+                        {
+                            screen.CopyFromScreen(f.Location, Point.Empty, new Size(f.Width, f.Height));
+                        }
+                    }
                     b.Save(path, ImageFormat.Png);
                 }
                 ok = new System.IO.FileInfo(path).Length > 0;

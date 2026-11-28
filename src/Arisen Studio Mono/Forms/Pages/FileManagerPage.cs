@@ -321,12 +321,15 @@ namespace ArisenStudio.Forms.Pages
             // The pins are set in BuildTable, with the header names of the current localizer (a rebind after a language change keeps them).
 
             // Old button bar: 46 px high under the grid, first button at x 10 (MainWindow.Designer.cs:5345, :5360).
+            // CI run 8: at the 1288 px window the six buttons of a side are wider than the half of the page, and the last ones ran off
+            // the edge. The bar now wraps onto a second row when it needs one; 46 px is the minimum (the old single-row height).
             side.ButtonColumn = new FlowLayoutPanel();
             side.ButtonColumn.Dock = DockStyle.Bottom;
-            side.ButtonColumn.Height = 46;
+            side.ButtonColumn.AutoSize = true;
+            side.ButtonColumn.MinimumSize = new Size(0, 46);
             side.ButtonColumn.Padding = new Padding(10, 0, 0, 0);
             side.ButtonColumn.FlowDirection = FlowDirection.LeftToRight;
-            side.ButtonColumn.WrapContents = false;
+            side.ButtonColumn.WrapContents = true;
 
             // Old status strip: 31 px high, label at x 11, y 5 (MainWindow.Designer.cs:5483, :5490).
             side.Status = new Label();
