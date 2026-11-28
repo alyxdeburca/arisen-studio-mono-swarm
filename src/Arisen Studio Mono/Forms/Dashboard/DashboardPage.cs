@@ -146,10 +146,12 @@ namespace ArisenStudio.Forms.Dashboard
 
             // Statistics card.
             ConfigureHeader(headerStatistics);
+            // Plain text lines, one group after another, as the Windows statistics card (windows-readme-dashboard.png): no nested
+            // boxes and no scroll bar (CI run 7 showed a light native bar and a boxed sub-list). The card has room for the three groups.
             statsHost.Dock = DockStyle.Fill;
-            statsHost.AutoScroll = true;
-            statsHost.FlowDirection = FlowDirection.LeftToRight;
-            statsHost.WrapContents = true;
+            statsHost.AutoScroll = false;
+            statsHost.FlowDirection = FlowDirection.TopDown;
+            statsHost.WrapContents = false;
             labelStatsSummary.AutoSize = true;
             labelStatsSummary.UseMnemonic = false;
             labelStatsSummary.Dock = DockStyle.Fill;
@@ -535,16 +537,31 @@ namespace ArisenStudio.Forms.Dashboard
             statsHost.SuspendLayout();
             foreach (StatGroup group in stats.Groups)
             {
-                StatItem item = new StatItem();
-                item.Title = group.Title;
+                // The group title in bold, then its lines in the body font: plain labels, no box (as the Windows card).
+                Label title = new Label();
+                title.AutoSize = true;
+                title.UseMnemonic = false;
+                title.Font = headerFont;
+                title.ForeColor = OldDarkSkin.Text;
+                title.BackColor = CardBack;
+                title.Margin = new Padding(0, Font.Height / 2, 0, 0);
+                title.Text = group.Title ?? string.Empty;
+                statsHost.Controls.Add(title);
+
                 List<string> lines = new List<string>();
                 foreach (StatLine line in group.Lines)
                 {
                     lines.Add(line.Count.ToString("N0") + " " + line.Label);
                 }
-                item.Value = string.Join(Environment.NewLine, lines.ToArray());
-                item.Height = item.Height + Math.Max(0, lines.Count - 1) * item.Font.Height;
-                statsHost.Controls.Add(item);
+                Label body = new Label();
+                body.AutoSize = true;
+                body.UseMnemonic = false;
+                body.Font = Font;
+                body.ForeColor = OldDarkSkin.Text;
+                body.BackColor = CardBack;
+                body.Margin = Padding.Empty;
+                body.Text = string.Join(Environment.NewLine, lines.ToArray());
+                statsHost.Controls.Add(body);
             }
             statsHost.ResumeLayout(true);
 
@@ -577,16 +594,25 @@ namespace ArisenStudio.Forms.Dashboard
         }
 
 
+        /// <summary>The height of every card header strip (the refresh button is 28 px).</summary>
+        private const int HeaderRowHeight = 28;
+
         /// <summary>A one-row strip: the title takes the free width, the extras sit at the right edge.</summary>
         private static Control MakeHeaderRow(Label title, params Control[] extras)
         {
             TableLayoutPanel row = new TableLayoutPanel();
-            row.AutoSize = true;
-            row.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            row.AutoSize = false;
+            row.Margin = Padding.Empty;
+            row.Height = HeaderRowHeight;
             row.ColumnCount = 1 + extras.Length;
             row.RowCount = 1;
             row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            row.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            row.RowStyles.Add(new RowStyle(SizeType.Absolute, HeaderRowHeight));
+            // The title fills its cell and is vertically centred, so the text is never clipped by the card edge (CI run 7: "Announcements"
+            // and "Change Log" were cut off when the label was sized once).
+            title.AutoSize = false;
+            title.Dock = DockStyle.Fill;
+            title.TextAlign = ContentAlignment.MiddleLeft;
             row.Controls.Add(title, 0, 0);
             for (int i = 0; i < extras.Length; i++)
             {
@@ -618,7 +644,8 @@ namespace ArisenStudio.Forms.Dashboard
             if (headerRow != null)
             {
                 headerRow.Dock = DockStyle.Fill;
-                section.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+                // Every card header is the same height (CI run 7: the news header was taller because of its refresh button).
+                section.RowStyles.Add(new RowStyle(SizeType.Absolute, HeaderRowHeight));
                 section.Controls.Add(headerRow, 0, 0);
             }
             else

@@ -20,6 +20,7 @@ namespace ArisenStudio.Shell
         private readonly TableLayoutPanel _tabRow;
         private readonly Panel _content;
         private readonly Dictionary<string, Button> _tabButtons = new Dictionary<string, Button>();
+        private readonly Dictionary<string, Panel> _tabUnderlines = new Dictionary<string, Panel>();
         private readonly Dictionary<string, FlowLayoutPanel> _tabPages = new Dictionary<string, FlowLayoutPanel>();
         private readonly Font _boldFont;
         private readonly Label _profileName;
@@ -77,7 +78,9 @@ namespace ArisenStudio.Shell
             left.Controls.Add(_profileName, 0, 0);
             left.Controls.Add(tabs, 0, 1);
 
-            HeaderStrip = new ActionStrip { Dock = DockStyle.Fill };
+            // The header strip (donate and update) has no border line in Windows. The stock renderer draws one along the strip, which
+            // showed as a light line from the Tools tab to the right edge in CI run 7, so this strip uses a renderer without it.
+            HeaderStrip = new ActionStrip { Dock = DockStyle.Fill, Renderer = new BorderlessRenderer() };
 
             _tabRow = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
             _ = _tabRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -111,9 +114,11 @@ namespace ArisenStudio.Shell
                 return null;
             }
 
+            // The commands (strip, row 0) and the caption (label, row 1) are rows of a table, not docked panels: CI run 7 showed a
+            // docked body with width 0 and no buttons. Each row fills the column, and the column is sized by the strip's items.
             ToolStrip strip = new ToolStrip
             {
-                Dock = DockStyle.Top,
+                Dock = DockStyle.Fill,
                 AutoSize = true,
                 GripStyle = ToolStripGripStyle.Hidden,
                 ImageScalingSize = new Size(32, 32),
@@ -124,19 +129,29 @@ namespace ArisenStudio.Shell
             Label label = new Label
             {
                 Text = caption ?? string.Empty,
-                Dock = DockStyle.Bottom,
+                Dock = DockStyle.Fill,
                 AutoSize = false,
-                Height = Font.Height + 4,
                 TextAlign = ContentAlignment.MiddleCenter,
                 UseMnemonic = false,
                 Font = Font
             };
 
-            // The group is a two-column table: the commands and caption in an auto-sized column, and a 1 px separator column whose
-            // cell fills the full row height. (CI page capture: a docked-right panel gave the separator 1x0 and it was invisible.)
-            Panel body = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty };
-            body.Controls.Add(label);
-            body.Controls.Add(strip);
+            TableLayoutPanel body = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                RowCount = 2,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            _ = body.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            _ = body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _ = body.RowStyles.Add(new RowStyle(SizeType.Absolute, Font.Height + 4));
+            body.Controls.Add(strip, 0, 0);
+            body.Controls.Add(label, 0, 1);
+
+            // The group is a two-column table: the body and a 1 px separator column whose cell fills the full row height.
 
             Panel separator = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = OldDarkSkin.Border };
 
@@ -176,10 +191,17 @@ namespace ArisenStudio.Shell
                 button.Value.Font = button.Key == tab ? _boldFont : Font;
             }
 
+            // Windows: a thin underline under the active tab only (windows-readme-dashboard.png).
+            // The strip is always 2 px tall (a colour change, not a hide), so selecting a tab does not move the tab row.
+            foreach (KeyValuePair<string, Panel> underline in _tabUnderlines)
+            {
+                underline.Value.BackColor = underline.Key == tab ? OldDarkSkin.Text : OldDarkSkin.Window;
+            }
+
             _selectedTab = tab;
         }
 
-        private Button MakeTab(string tab)
+        private Control MakeTab(string tab)
         {
             Button button = new Button
             {
@@ -193,7 +215,23 @@ namespace ArisenStudio.Shell
             button.FlatAppearance.BorderSize = 0;
             button.Click += (s, e) => SelectTab(tab);
             _tabButtons[tab] = button;
-            return button;
+
+            // The underline sits under the button and is shown only for the selected tab.
+            Panel underline = new Panel { Dock = DockStyle.Bottom, Height = 2, BackColor = OldDarkSkin.Window };
+            _tabUnderlines[tab] = underline;
+
+            Panel cell = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty };
+            cell.Controls.Add(underline);
+            cell.Controls.Add(button);
+            return cell;
+        }
+
+        // A professional renderer without the strip's border line (the header strip only).
+        private sealed class BorderlessRenderer : ToolStripProfessionalRenderer
+        {
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+            {
+            }
         }
 
         protected override void Dispose(bool disposing)

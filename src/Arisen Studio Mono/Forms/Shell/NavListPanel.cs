@@ -58,13 +58,16 @@ namespace ArisenStudio.Shell
                 BorderStyle = BorderStyle.None,
                 Font = SystemFonts.MessageBoxFont,
                 ItemHeight = SystemFonts.MessageBoxFont.Height + 12,
-                Indent = 18
+                Indent = 18,
+                // Owner-drawn rows, so the selected row can use the skin's dark selection colour (Windows: dark grey with white text).
+                DrawMode = TreeViewDrawMode.OwnerDrawText
             };
             _groupFont = new Font(_tree.Font, FontStyle.Bold);
             _tree.BeforeSelect += TreeBeforeSelect;
             _tree.NodeMouseClick += TreeNodeMouseClick;
             _tree.AfterSelect += TreeAfterSelect;
             _tree.Paint += TreePaintSeparators;
+            _tree.DrawNode += TreeDrawNode;
             Controls.Add(_tree);
         }
 
@@ -317,6 +320,29 @@ namespace ArisenStudio.Shell
             {
                 RaiseLeafSelected(key);
             }
+        }
+
+        // Paints each row: the selected row uses the skin's selection colour with the text colour (Windows: a dark full-row
+        // highlight with white text). Group headers keep the tree's colours. Without the skin, the system highlight is used.
+        private void TreeDrawNode(object sender, DrawTreeNodeEventArgs e)
+        {
+            bool skin = ArisenStudio.Controls.OldDarkSkin.Enabled;
+            bool selected = (e.State & TreeNodeStates.Selected) != 0;
+            Color back = selected
+                ? (skin ? ArisenStudio.Controls.OldDarkSkin.Selection : SystemColors.Highlight)
+                : (skin ? ArisenStudio.Controls.OldDarkSkin.Window : _tree.BackColor);
+            Color fore = selected
+                ? (skin ? ArisenStudio.Controls.OldDarkSkin.Text : SystemColors.HighlightText)
+                : (skin ? ArisenStudio.Controls.OldDarkSkin.Text : _tree.ForeColor);
+
+            Rectangle row = new Rectangle(0, e.Bounds.Top, _tree.ClientSize.Width, e.Bounds.Height);
+            using (SolidBrush brush = new SolidBrush(back))
+            {
+                e.Graphics.FillRectangle(brush, row);
+            }
+
+            Font font = e.Node.NodeFont ?? _tree.Font;
+            TextRenderer.DrawText(e.Graphics, e.Node.Text, font, e.Bounds, fore, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
         }
 
         // Old NavigationMenu custom draw (MainWindow.cs:10612-10644): a separator line under the Dashboard and Settings items.

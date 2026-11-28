@@ -197,9 +197,9 @@ namespace ArisenStudio.Forms.Pages.Library
                 buttonDetails = AddToolbarButton("library-details", config.DetailsFallback, PageIcons.Details, ButtonDetails_Click);
             }
 
-            // Icons: the old toolbar icons are 26 px (MainWindow.Designer.cs:1863); the port's nearest icon files are 24 px and the
-            // screenshot measures about 23 px (windows-readme-game-mods.png), so 24 px.
-            strip.ImageScalingSize = new Size(24, 24);
+            // Icons: the old toolbar icons are 26 px (MainWindow.Designer.cs:1863), the same size as the Windows game-mods toolbar
+            // (windows-readme-game-mods.png, CI run 7 showed them small at 24). 26 px, with the spacing set per button below.
+            strip.ImageScalingSize = new Size(26, 26);
             filterPanel.Dock = DockStyle.Top;
             // Filter row: the filter boxes are 30 px tall in the screenshot (293-322 px), about 32 px at native size (round 13).
             filterPanel.Height = 32;
@@ -217,8 +217,9 @@ namespace ArisenStudio.Forms.Pages.Library
             grid.ColumnGeometryChanged += Grid_ColumnGeometryChanged;
 
             // Fill first, edge-docked controls after it (the last control added is laid out first).
+            // The "shown / total" count is not in the Windows list pages (CI run 7 showed "0 / 0" under the grid); the label is
+            // kept only for its text and is not added to the page. Same rule as Downloads and Installed Files.
             Controls.Add(grid);
-            Controls.Add(labelCount);
             Controls.Add(filterPanel);
             strip.Dock = DockStyle.Fill;
             strip.BackColor = ToolbarFillColour;
@@ -482,6 +483,8 @@ namespace ArisenStudio.Forms.Pages.Library
             {
                 button.DisplayStyle = ToolStripItemDisplayStyle.Image;
             }
+            // Spacing of the Windows toolbar: icons about 50 px apart (windows-readme-game-mods.png), so a 26 px icon with 12 px each side.
+            button.Padding = new Padding(12, 4, 12, 4);
             return button;
         }
 

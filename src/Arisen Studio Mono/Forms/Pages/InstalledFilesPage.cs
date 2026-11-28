@@ -113,7 +113,8 @@ namespace ArisenStudio.Forms.Pages
             pickerDate.CustomFormat = "MM/dd/yyyy";
             pickerDate.ShowCheckBox = true;
             pickerDate.Checked = false;
-            pickerDate.Width = 110;
+            // 110 px is the old width in Segoe UI; never narrower than the date text (see DownloadsPage).
+            pickerDate.Width = Math.Max(110, TextRenderer.MeasureText("00/00/0000 ", pickerDate.Font).Width + 40);
             pickerDate.ValueChanged += Filter_Changed;
 
             // Old PanelInstalledFilesFilters: 84 px high (MainWindow.Designer.cs:4612). Labels sit at y 13, editors at y 38, each at

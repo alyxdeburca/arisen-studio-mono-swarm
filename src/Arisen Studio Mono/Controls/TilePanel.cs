@@ -58,7 +58,10 @@ namespace ArisenStudio.Controls
             }
 
             Label header = new Label();
-            header.AutoSize = true;
+            // Not auto-sized: Relayout gives the heading the column width and the height of its text, so the whole title shows
+            // (CI run 7 cut "Our Favorite Games" to "Our Favorite" when the width was taken from the first measure).
+            header.AutoSize = false;
+            header.TextAlign = ContentAlignment.MiddleLeft;
             header.Margin = new Padding(0);
             header.Font = _headerFont;
             header.Text = title ?? string.Empty;
@@ -215,6 +218,18 @@ namespace ArisenStudio.Controls
                     if (group.Tiles.Width != width)
                     {
                         group.Tiles.Width = width;
+                    }
+                    if (group.Header.Visible)
+                    {
+                        if (group.Header.Width != width)
+                        {
+                            group.Header.Width = width;
+                        }
+                        int headingHeight = group.Header.GetPreferredSize(new Size(width, 0)).Height;
+                        if (group.Header.Height != headingHeight)
+                        {
+                            group.Header.Height = headingHeight;
+                        }
                     }
 
                     group.Tiles.PerformLayout();
