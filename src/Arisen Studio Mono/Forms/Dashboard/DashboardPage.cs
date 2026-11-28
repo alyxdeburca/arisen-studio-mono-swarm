@@ -911,11 +911,21 @@ namespace ArisenStudio.Forms.Dashboard
             noAnnouncements.Visible = empty;
             announcementsItemsHost.Visible = !empty;
 
-            // CI live capture (run 28): with an announcement the "No announcements" placeholder stayed on the left half of the card.
-            // When items exist the placeholder is hidden explicitly and the item host is brought to the front of the card.
-            if (!empty)
+            // CI runs 28 and 30: the two children are both Dock = Fill in the same panel, so while both were visible the card width was
+            // split between them (placeholder left, announcement clipped on the right). Exactly one of them is visible and docked: the
+            // placeholder when there is nothing to show, the item list otherwise. A hidden control takes no room in the docking.
+            if (empty)
+            {
+                announcementsItemsHost.Visible = false;
+                noAnnouncements.Dock = DockStyle.Fill;
+                noAnnouncements.Visible = true;
+                noAnnouncements.BringToFront();
+            }
+            else
             {
                 noAnnouncements.Visible = false;
+                announcementsItemsHost.Dock = DockStyle.Fill;
+                announcementsItemsHost.Visible = true;
                 announcementsItemsHost.BringToFront();
             }
         }
