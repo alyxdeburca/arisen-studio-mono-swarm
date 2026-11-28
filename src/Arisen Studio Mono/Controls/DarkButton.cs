@@ -120,7 +120,12 @@ namespace ArisenStudio.Controls
                     g.FillRectangle(behind, bounds);
                 }
 
-                SkinShapes.Fill(g, bounds, Radius, DarkButtonPalette.Face(Enabled, _hovered, _pressed));
+                // The panel-coloured face would vanish on a panel-coloured dialog (CI run 35): a capsule is lighter than the surface
+                // when enabled and darker when disabled.
+                Color capsule = !Enabled ? OldDarkSkin.Window
+                    : (_pressed || _hovered) ? DarkButtonPalette.Face(true, _hovered, _pressed)
+                    : Color.FromArgb(62, 62, 62);
+                SkinShapes.Fill(g, bounds, Radius, capsule);
             }
             else
             {
@@ -135,7 +140,9 @@ namespace ArisenStudio.Controls
                 }
             }
 
-            TextRenderer.DrawText(g, Text, Font, bounds, DarkButtonPalette.Caption(Enabled),
+            // UseMnemonic is false, so a mnemonic text ("Help &amp;&amp; Support", "&amp;Save") is shown as the old Button would: && is one &, a lone & is dropped.
+            string caption = (Text ?? string.Empty).Replace("&&", "\u0001").Replace("&", string.Empty).Replace("\u0001", "&");
+            TextRenderer.DrawText(g, caption, Font, bounds, DarkButtonPalette.Caption(Enabled),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
     }
