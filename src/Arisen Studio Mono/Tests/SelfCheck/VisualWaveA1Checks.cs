@@ -32,6 +32,15 @@ namespace ArisenStudio.Tests.SelfCheck
             cases.Add(new SelfCheckCase("VisualA1.Track.ThumbAndValueRoundTrip", TrackThumbAndValueRoundTrip));
             cases.Add(new SelfCheckCase("VisualA1.Group.FrameIs505050", GroupFrameIs505050));
             cases.Add(new SelfCheckCase("VisualA1.Font.BoldUsesRequestedOnlyWithBoldFace", BoldUsesRequestedOnlyWithBoldFace));
+            cases.Add(new SelfCheckCase("VisualA1.Font.BoldPathIsKnown", BoldPathIsKnown));
+        }
+
+        private static void BoldPathIsKnown()
+        {
+            string path = AppFonts.BoldPath;
+            SelfCheckAssert.True(path == AppFonts.BoldByStyle || path == AppFonts.BoldByPixel || path == AppFonts.BoldFake
+                || path.StartsWith(AppFonts.BoldByVariant, System.StringComparison.Ordinal), "the measured bold path is one of the four known methods");
+            SelfCheckAssert.True(AppFonts.FakeBoldNeeded == (path == AppFonts.BoldFake), "fake bold is needed exactly when no real bold is drawn");
         }
 
         private static void BoldUsesRequestedOnlyWithBoldFace()

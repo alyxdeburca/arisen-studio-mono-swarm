@@ -757,10 +757,10 @@ namespace ArisenStudio.Controls
             Font font;
             if (!ReadableFonts.TryGetValue(key, out font))
             {
-                float size = Math.Max(current.Size, MinimumFontSize);
                 try
                 {
-                    font = new Font(family, size, FontStyle.Bold, GraphicsUnit.Point);
+                    // The measured bold path (AppFonts.Bold); a fake-bold result is the regular face for a grid header (no label to double-draw).
+                    font = AppFonts.Bold(current);
                 }
                 catch (ArgumentException)
                 {

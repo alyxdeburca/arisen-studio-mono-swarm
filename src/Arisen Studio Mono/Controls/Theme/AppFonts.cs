@@ -142,14 +142,144 @@ namespace ArisenStudio.Controls
         {
             float size = baseFont != null ? baseFont.SizeInPoints : WindowsPointSize;
             string requested = baseFont != null ? baseFont.FontFamily.Name : Family;
-            string family = ChooseBoldName(requested, Family, BoldFaceAvailable(requested));
+            string path = BoldPath;
             try
             {
-                return new Font(family, size, FontStyle.Bold, GraphicsUnit.Point);
+                if (path == BoldByStyle)
+                {
+                    return new Font(Resolve(requested), size, FontStyle.Bold, GraphicsUnit.Point);
+                }
+                if (path == BoldByPixel)
+                {
+                    return new Font(Resolve(requested), size * 96F / 72F, FontStyle.Bold, GraphicsUnit.Pixel);
+                }
+                if (path.StartsWith(BoldByVariant, StringComparison.Ordinal))
+                {
+                    return new Font(path.Substring(BoldByVariant.Length), size, FontStyle.Regular, GraphicsUnit.Point);
+                }
+                // Fake bold: the regular face; a BoldLabel draws it twice (FakeBoldNeeded).
+                return new Font(Resolve(requested), size, FontStyle.Regular, GraphicsUnit.Point);
             }
             catch (ArgumentException)
             {
-                return new Font(Family, size, FontStyle.Bold, GraphicsUnit.Point);
+                return new Font(Family, size, FontStyle.Regular, GraphicsUnit.Point);
+            }
+        }
+
+        // The bold path chosen at run time (see ChooseBoldPath): by style, by pixel size, by a bold family name, or fake (1 px double draw).
+        public const string BoldByStyle = "style";
+        public const string BoldByPixel = "pixel";
+        public const string BoldByVariant = "variant:";
+        public const string BoldFake = "fake";
+
+        private static string _boldPath;
+
+        /// <summary>The bold path in use. Measured once per process (CI run 45: GDI+ applied no bold to either family).</summary>
+        public static string BoldPath
+        {
+            get
+            {
+                lock (Gate)
+                {
+                    if (_boldPath == null)
+                    {
+                        _boldPath = ChooseBoldPath(Family);
+                    }
+                    return _boldPath;
+                }
+            }
+        }
+
+        /// <summary>True when the text must be drawn twice, 1 px apart (BoldLabel). Only when no real bold face is drawn.</summary>
+        public static bool FakeBoldNeeded
+        {
+            get { return BoldPath == BoldFake; }
+        }
+
+        /// <summary>
+        /// Picks the first bold method whose sample is visibly wider and darker than the regular face: the bold style, the same in pixels,
+        /// a family name that GDI+ resolves to itself (Open Sans Extrabold, Open Sans Semibold, DejaVu Sans Bold, ...), else fake bold.
+        /// The decision is the measured one; nothing is assumed. Never throws.
+        /// </summary>
+        public static string ChooseBoldPath(string family)
+        {
+            try
+            {
+                Probe regular = Measure(family, FontStyle.Regular, GraphicsUnit.Point, 11F);
+                if (regular.Dark > 0 && Measure(family, FontStyle.Bold, GraphicsUnit.Point, 11F).Heavier(regular))
+                {
+                    return BoldByStyle;
+                }
+                if (Measure(family, FontStyle.Bold, GraphicsUnit.Pixel, 11F).Heavier(Measure(family, FontStyle.Regular, GraphicsUnit.Pixel, 11F)))
+                {
+                    return BoldByPixel;
+                }
+                foreach (string candidate in VariantNames(family))
+                {
+                    if (ResolvesTo(candidate) && Measure(candidate, FontStyle.Regular, GraphicsUnit.Point, 11F).Heavier(regular))
+                    {
+                        return BoldByVariant + candidate;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // A probe that cannot run leaves the fake bold, which needs no font support.
+            }
+            return BoldFake;
+        }
+
+        // Family names GDI+ may list for a bold face of the family (fontconfig exposes them as separate families).
+        private static string[] VariantNames(string family)
+        {
+            return new string[]
+            {
+                family + " Bold", family + " Semibold", family + " Extrabold", family + " Condensed Bold", family + " Black",
+                "Open Sans Extrabold", "Open Sans Semibold", "DejaVu Sans Bold", "Open Sans Condensed Bold"
+            };
+        }
+
+        private static bool ResolvesTo(string name)
+        {
+            try
+            {
+                using (FontFamily f = new FontFamily(name))
+                {
+                    return string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Width and dark-pixel count of a sample, measured through GDI+.</summary>
+        private struct Probe
+        {
+            public float Width;
+            public int Dark;
+
+            // Visibly heavier: wider by more than half a pixel, or more dark pixels by more than 2%.
+            public bool Heavier(Probe other)
+            {
+                return Width > other.Width + 0.5F || Dark > other.Dark + Math.Max(1, other.Dark / 50);
+            }
+        }
+
+        private static Probe Measure(string family, FontStyle style, GraphicsUnit unit, float size)
+        {
+            const string sample = "Our Favorite Games";
+            using (Font font = new Font(family, size, style, unit))
+            using (Bitmap probe = new Bitmap(300, 60))
+            using (Graphics g = Graphics.FromImage(probe))
+            {
+                Probe result = new Probe();
+                result.Width = g.MeasureString(sample, font, int.MaxValue, StringFormat.GenericTypographic).Width;
+                g.Clear(Color.White);
+                g.DrawString(sample, font, Brushes.Black, new PointF(2F, 10F), StringFormat.GenericTypographic);
+                result.Dark = CountDark(probe);
+                return result;
             }
         }
 
@@ -276,6 +406,52 @@ namespace ArisenStudio.Controls
                 {
                     lines.Add("FONT-BOLD family=" + family + " failed " + ex.GetType().Name + ": " + ex.Message);
                 }
+            }
+            return lines.ToArray();
+        }
+
+        /// <summary>
+        /// Every bold candidate with its width and dark-pixel count (CI run 46 picks the winner from these), the fake-bold count
+        /// (TextRenderer drawn twice, 1 px apart), and the path chosen. Never throws.
+        /// </summary>
+        public static string[] BoldPathLines()
+        {
+            const string sample = "Our Favorite Games";
+            List<string> lines = new List<string>();
+            try
+            {
+                string family = Family;
+                Probe regular = Measure(family, FontStyle.Regular, GraphicsUnit.Point, 11F);
+                lines.Add("FONT-PATH family=" + family + " regular width=" + regular.Width + " dark=" + regular.Dark);
+                Probe style = Measure(family, FontStyle.Bold, GraphicsUnit.Point, 11F);
+                lines.Add("FONT-PATH style-bold width=" + style.Width + " dark=" + style.Dark);
+                Probe pixel = Measure(family, FontStyle.Bold, GraphicsUnit.Pixel, 11F);
+                lines.Add("FONT-PATH pixel-bold width=" + pixel.Width + " dark=" + pixel.Dark);
+                foreach (string candidate in VariantNames(family))
+                {
+                    bool resolves = ResolvesTo(candidate);
+                    if (!resolves)
+                    {
+                        lines.Add("FONT-PATH variant \"" + candidate + "\" does not resolve to itself");
+                        continue;
+                    }
+                    Probe variant = Measure(candidate, FontStyle.Regular, GraphicsUnit.Point, 11F);
+                    lines.Add("FONT-PATH variant \"" + candidate + "\" width=" + variant.Width + " dark=" + variant.Dark);
+                }
+                using (Bitmap probe = new Bitmap(300, 60))
+                using (Graphics g = Graphics.FromImage(probe))
+                using (Font regularFont = new Font(family, 11F, FontStyle.Regular, GraphicsUnit.Point))
+                {
+                    g.Clear(Color.White);
+                    TextRenderer.DrawText(g, sample, regularFont, new Point(2, 10), Color.Black, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                    TextRenderer.DrawText(g, sample, regularFont, new Point(3, 10), Color.Black, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                    lines.Add("FONT-PATH fake-bold (TextRenderer twice, 1 px apart) dark=" + CountDark(probe));
+                }
+                lines.Add("FONT-PATH chosen=" + BoldPath + " fakeBoldNeeded=" + FakeBoldNeeded);
+            }
+            catch (Exception ex)
+            {
+                lines.Add("FONT-PATH failed " + ex.GetType().Name + ": " + ex.Message);
             }
             return lines.ToArray();
         }
