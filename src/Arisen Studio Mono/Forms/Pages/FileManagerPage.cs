@@ -285,7 +285,7 @@ namespace ArisenStudio.Forms.Pages
             side.Group.Dock = DockStyle.Fill;
             side.Group.Padding = new Padding(6);
 
-            side.Drives = new ComboBox();
+            side.Drives = new DarkComboBox();
             side.Drives.DropDownStyle = ComboBoxStyle.DropDownList;
             side.Drives.Dock = DockStyle.Fill;
 

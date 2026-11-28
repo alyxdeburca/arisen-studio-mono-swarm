@@ -28,10 +28,10 @@ namespace ArisenStudio.Forms.Dialogs
         private readonly Label _labelModType;
         private readonly Label _labelVersion;
         private readonly Label _labelDescription;
-        private readonly ComboBox _comboBoxPlatform;
-        private readonly ComboBox _comboBoxCategoryType;
-        private readonly ComboBox _comboBoxCategory;
-        private readonly ComboBox _comboBoxModType;
+        private readonly DarkComboBox _comboBoxPlatform;
+        private readonly DarkComboBox _comboBoxCategoryType;
+        private readonly DarkComboBox _comboBoxCategory;
+        private readonly DarkComboBox _comboBoxModType;
         private readonly TextBox _textBoxName;
         private readonly TextBox _textBoxVersion;
         private readonly TextBox _textBoxDescription;
@@ -67,7 +67,7 @@ namespace ArisenStudio.Forms.Dialogs
             _labelDescription = CreateLabel();
 
             // Platform and Category Type are fixed lists. Category and Mod Type accept typed text, as before.
-            _comboBoxPlatform = new ComboBox
+            _comboBoxPlatform = new DarkComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Dock = DockStyle.Fill,
@@ -75,7 +75,7 @@ namespace ArisenStudio.Forms.Dialogs
             };
             _comboBoxPlatform.Items.AddRange(new object[] { "PlayStation 3", "PlayStation 4", "Xbox 360" });
 
-            _comboBoxCategoryType = new ComboBox
+            _comboBoxCategoryType = new DarkComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Dock = DockStyle.Fill,
@@ -83,14 +83,14 @@ namespace ArisenStudio.Forms.Dialogs
             };
             _comboBoxCategoryType.Items.AddRange(new object[] { "Game", "Homebrew", "Package", "Resource", "Application", "Plugin" });
 
-            _comboBoxCategory = new ComboBox
+            _comboBoxCategory = new DarkComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDown,
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 0, 0, pad / 2)
             };
 
-            _comboBoxModType = new ComboBox
+            _comboBoxModType = new DarkComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDown,
                 Dock = DockStyle.Fill,

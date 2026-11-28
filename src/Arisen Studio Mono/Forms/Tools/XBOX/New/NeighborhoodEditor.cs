@@ -18,7 +18,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
         private readonly Label _labelIcon;
         private readonly TextBox _textBoxName;
         private readonly Button _buttonSetName;
-        private readonly ComboBox _comboIcon;
+        private readonly ArisenStudio.Controls.DarkComboBox _comboIcon;
 
         public NeighborhoodEditor()
         {
@@ -35,7 +35,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
             _buttonSetName = ToolFormSupport.NewButton(this, 6);
             _buttonSetName.Margin = new Padding(0);
             // Explicit height: the combo's implicit height here is about 20 px and its drawn box needs about 28 px (same cut as ConsoleManager, measured).
-            _comboIcon = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = h * 7, Height = h + 8, Margin = Padding.Empty };
+            _comboIcon = new ArisenStudio.Controls.DarkComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = h * 7, Height = h + 8, Margin = Padding.Empty };
             _comboIcon.Items.AddRange(new object[] { "Black", "Blue", "BlueGray", "White" });
 
             // The old DevExpress edit button inside the name box is a separate Set button here (stock WinForms; see the ledger).

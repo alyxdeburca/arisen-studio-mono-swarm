@@ -26,6 +26,25 @@ namespace ArisenStudio.Tests.SelfCheck
             cases.Add(new SelfCheckCase("VisualA1.Tabs.HeaderCountFollowsVisiblePages", TabsHeaderCount));
             cases.Add(new SelfCheckCase("VisualA1.Combo.ButtonInsideTheBox", ComboButtonInsideTheBox));
             cases.Add(new SelfCheckCase("VisualA1.Button.DisabledCaptionAndFaces", ButtonDisabledCaptionAndFaces));
+            cases.Add(new SelfCheckCase("VisualA1.Font.BoldFamilyNeedsBoldFace", BoldFamilyNeedsBoldFace));
+            cases.Add(new SelfCheckCase("VisualA1.Menu.StripColoursArePanel", MenuStripColoursArePanel));
+        }
+
+        private static void BoldFamilyNeedsBoldFace()
+        {
+            System.Func<string, bool> exists = name => name == "Noto Sans" || name == "DejaVu Sans";
+            System.Func<string, bool> bold = name => name == "DejaVu Sans";
+            SelfCheckAssert.Equal("DejaVu Sans", AppFonts.ChooseBoldFamily(AppFonts.Chain, exists, bold), "a family without a bold face is skipped, the next bold one is used");
+            SelfCheckAssert.Equal(AppFonts.GenericFace, AppFonts.ChooseBoldFamily(AppFonts.Chain, exists, name => false), "no bold face anywhere gives the generic face");
+            SelfCheckAssert.Equal(AppFonts.GenericFace, AppFonts.ChooseBoldFamily(null, exists, bold), "no chain gives the generic face");
+        }
+
+        private static void MenuStripColoursArePanel()
+        {
+            OldDarkSkinControls.DarkMenuColors table = new OldDarkSkinControls.DarkMenuColors();
+            SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), table.MenuStripGradientBegin.ToArgb(), "the menu strip background is the panel colour (not the stock cream)");
+            SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), table.ToolStripPanelGradientBegin.ToArgb(), "the tool strip panel background is the panel colour");
+            SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), table.OverflowButtonGradientBegin.ToArgb(), "the overflow button background is the panel colour");
         }
 
         private static void ComboButtonInsideTheBox()

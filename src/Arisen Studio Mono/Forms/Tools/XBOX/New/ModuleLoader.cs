@@ -20,7 +20,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
     /// </summary>
     public class ModuleLoader : Form
     {
-        private readonly ComboBox _comboDrives;
+        private readonly ArisenStudio.Controls.DarkComboBox _comboDrives;
         private readonly TextBox _textBoxModuleName;
         private readonly Button _buttonInject;
         private readonly ListView _listModules;
@@ -35,7 +35,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
             int h = Font.Height;
             int pad = h / 2;
 
-            _comboDrives = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, 0, pad, 0), Width = h * 6 };
+            _comboDrives = new ArisenStudio.Controls.DarkComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, 0, pad, 0), Width = h * 6 };
             _comboDrives.Items.AddRange(new object[] { "HDD:\\", "USB0:\\", "USB1:\\", "USB2:\\", "USB3:\\", "USB4:\\" });
             _comboDrives.SelectedIndex = 0;
             _textBoxModuleName = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, 0, pad, 0) };

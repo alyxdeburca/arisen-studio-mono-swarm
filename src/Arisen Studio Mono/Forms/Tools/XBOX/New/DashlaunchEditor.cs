@@ -28,7 +28,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
     /// </summary>
     public class DashlaunchEditor : Form
     {
-        private readonly ComboBox _comboSections;
+        private readonly DarkComboBox _comboSections;
         private readonly DataGridView _grid;
         private readonly Label _labelEquals;
         private readonly TextBox _textBoxKey;
@@ -53,7 +53,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
             int pad = h / 2;
 
             // Old designer (DashlaunchEditor.Designer.cs:189-245): one top row of Sections (72 px), Key (84 px), "=", Value (159 px) and Set Value; no captions.
-            _comboSections = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = h * 6, Margin = Padding.Empty };
+            _comboSections = new DarkComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = h * 6, Margin = Padding.Empty };
 
             _grid = new DataGridView
             {

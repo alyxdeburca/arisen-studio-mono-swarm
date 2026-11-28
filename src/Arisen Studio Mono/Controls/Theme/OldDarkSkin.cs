@@ -199,6 +199,7 @@ namespace ArisenStudio.Controls
                 }
 
                 ApplyTree(root);
+                OldDarkSkinControls.ApplyGlobalRenderer();
             }
             catch (Exception)
             {
@@ -235,6 +236,10 @@ namespace ArisenStudio.Controls
                 }
 
                 RevertTree(root);
+                if (!Enabled)
+                {
+                    OldDarkSkinControls.RevertGlobalRenderer();
+                }
             }
             catch (Exception)
             {

@@ -32,7 +32,7 @@ namespace ArisenStudio.Forms.Dialogs
         private readonly Label _labelOptions;
         private readonly Label _labelInfoDefaultCredentials;
         private readonly TextBox _textBoxProfileName;
-        private readonly ComboBox _comboBoxPlatform;
+        private readonly DarkComboBox _comboBoxPlatform;
         private readonly TextBox _textBoxAddress;
         private readonly DarkCheckBox _checkBoxDefaultLogin;
         private readonly DarkCheckBox _checkBoxDefaultProfile;
@@ -74,7 +74,7 @@ namespace ArisenStudio.Forms.Dialogs
             _textBoxProfileName = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, pad / 2) };
             _textBoxAddress = new TextBox { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, pad / 2) };
 
-            _comboBoxPlatform = new ComboBox
+            _comboBoxPlatform = new DarkComboBox
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Dock = DockStyle.Fill,

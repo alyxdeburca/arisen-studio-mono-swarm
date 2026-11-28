@@ -55,8 +55,8 @@ namespace ArisenStudio.Forms.Dialogs
         private readonly Label _labelChangeLogVersion;
         private readonly Label _labelChangeLog;
         private readonly Label _labelCompletion;
-        private readonly TabControl _tabControlChangeLog;
-        private readonly TabPage _tabPageChangeLog;
+        private readonly System.Windows.Forms.Panel _tabControlChangeLog;
+        private readonly Label _tabPageChangeLog;
         private readonly Button _buttonAddNewProfile;
         private readonly Button _buttonEditProfile;
         private readonly Button _buttonDeleteProfile;
@@ -105,11 +105,24 @@ namespace ArisenStudio.Forms.Dialogs
             changeLogBody.Controls.Add(_labelChangeLogVersion);
             changeLogBody.Controls.Add(_labelChangeLog);
 
-            _tabPageChangeLog = new TabPage { Text = "Change Log" };
-            _tabPageChangeLog.Controls.Add(changeLogBody);
+            // The old app's single "Change Log" tab, drawn as a dark caption over the body. The native TabControl strip was
+            // stock cream on the dark skin (CI ci-run19 SetupWizardDialog.png), so no TabControl is used. Dock order: the
+            // Fill body is added first, then the Top caption, so the caption takes its strip.
+            _tabControlChangeLog = new System.Windows.Forms.Panel { Dock = DockStyle.Fill, BackColor = OldDarkSkin.Panel };
+            _tabControlChangeLog.Controls.Add(changeLogBody);
 
-            _tabControlChangeLog = new TabControl { Dock = DockStyle.Fill };
-            _tabControlChangeLog.TabPages.Add(_tabPageChangeLog);
+            _tabPageChangeLog = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = Font.Height + pad + 4,
+                Padding = new Padding(pad, pad / 2, pad, 0),
+                BackColor = OldDarkSkin.Panel,
+                ForeColor = OldDarkSkin.Text,
+                Font = headingFont,
+                UseMnemonic = false,
+                Text = "Change Log"
+            };
+            _tabControlChangeLog.Controls.Add(_tabPageChangeLog);
 
             TableLayoutPanel welcomeLayout = new TableLayoutPanel
             {

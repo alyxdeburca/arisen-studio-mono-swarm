@@ -37,7 +37,7 @@ namespace ArisenStudio.Controls
                 {
                     if (_family == null)
                     {
-                        _family = ChooseFamily(Chain, InstalledFamily);
+                        _family = ChooseBoldFamily(Chain, InstalledFamily, HasBoldFace);
                     }
                     return _family;
                 }
@@ -64,6 +64,52 @@ namespace ArisenStudio.Controls
             }
 
             return GenericFace;
+        }
+
+        /// <summary>
+        /// Like <see cref="ChooseFamily"/>, but a name counts only when it also has a bold face (<paramref name="hasBold"/>): Mono
+        /// synthesises no bold, so a family without one shows the bold headings in regular weight (CI run 19). Pure.
+        /// </summary>
+        public static string ChooseBoldFamily(IEnumerable<string> chain, Func<string, bool> exists, Func<string, bool> hasBold)
+        {
+            if (chain == null || exists == null || hasBold == null)
+            {
+                return GenericFace;
+            }
+
+            foreach (string name in chain)
+            {
+                if (!string.IsNullOrEmpty(name) && exists(name) && hasBold(name))
+                {
+                    return name;
+                }
+            }
+
+            return GenericFace;
+        }
+
+        // A family with both the regular and the bold face installed (IsStyleAvailable asks the font system, not the name).
+        private static bool HasBoldFace(string name)
+        {
+            try
+            {
+                using (InstalledFontCollection fonts = new InstalledFontCollection())
+                {
+                    foreach (FontFamily family in fonts.Families)
+                    {
+                        if (string.Equals(family.Name, name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return family.IsStyleAvailable(FontStyle.Regular) && family.IsStyleAvailable(FontStyle.Bold);
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // No font list: no name has a bold face, so the generic face is used.
+            }
+
+            return false;
         }
 
         /// <summary>True for the Segoe UI family and its weights (Segoe UI, Segoe UI Semibold, ...).</summary>

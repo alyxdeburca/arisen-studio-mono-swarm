@@ -30,8 +30,8 @@ namespace ArisenStudio.Forms.Tools.PS3
 
         private readonly Label _labelTitle;
         private readonly Label _labelRegion;
-        private readonly ComboBox _comboTitle;
-        private readonly ComboBox _comboRegion;
+        private readonly DarkComboBox _comboTitle;
+        private readonly DarkComboBox _comboRegion;
         private readonly Button _buttonAdd;
         private readonly ListView _listRegions;
         private readonly ColumnHeader _columnTitle;
@@ -106,7 +106,7 @@ namespace ArisenStudio.Forms.Tools.PS3
                 Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 UseMnemonic = false
             };
-            _comboTitle = new ComboBox
+            _comboTitle = new DarkComboBox
             {
                 Location = new Point(12, 308),
                 Size = new Size(276, 24),
@@ -123,7 +123,7 @@ namespace ArisenStudio.Forms.Tools.PS3
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 UseMnemonic = false
             };
-            _comboRegion = new ComboBox
+            _comboRegion = new DarkComboBox
             {
                 Location = new Point(298, 308),
                 Size = new Size(130, 24),

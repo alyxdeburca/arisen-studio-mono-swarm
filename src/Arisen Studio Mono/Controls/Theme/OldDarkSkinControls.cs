@@ -165,6 +165,48 @@ namespace ArisenStudio.Controls
             {
                 get { return OldDarkSkin.Panel; }
             }
+
+            // The strip behind menus, the tool strip panel (the area a MenuStrip sits in) and the overflow button. The stock table
+            // paints these in the system Control colour, which is cream on Mono (CI run 19, the XboxGameSaveResigner top band).
+            public override Color ToolStripGradientMiddle
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color ToolStripPanelGradientBegin
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color ToolStripPanelGradientEnd
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color MenuStripGradientBegin
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color MenuStripGradientEnd
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color OverflowButtonGradientBegin
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color OverflowButtonGradientMiddle
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color OverflowButtonGradientEnd
+            {
+                get { return OldDarkSkin.Panel; }
+            }
         }
 
         /// <summary>Accent line under the selected tab. Chosen to match the blue accent of the Windows details tabs
@@ -445,6 +487,53 @@ namespace ArisenStudio.Controls
                 }
                 base.OnRenderItemText(e);
             }
+        }
+
+        private static ToolStripRenderer _stockGlobalRenderer;
+        private static bool _globalRendererSet;
+
+        /// <summary>
+        /// Makes the dark renderer the application's default (ToolStripManager.Renderer), so a ToolStripPanel, a container's tool strip area
+        /// and any strip with the default render mode are painted dark too. Strips with their own renderer (the ribbon) are not affected.
+        /// The stock renderer is kept for <see cref="RevertGlobalRenderer"/>. Does nothing when the skin is off. Never throws.
+        /// </summary>
+        public static void ApplyGlobalRenderer()
+        {
+            if (!OldDarkSkin.Enabled || _globalRendererSet)
+            {
+                return;
+            }
+
+            try
+            {
+                _stockGlobalRenderer = ToolStripManager.Renderer;
+                ToolStripManager.Renderer = DarkRenderer();
+                _globalRendererSet = true;
+            }
+            catch (Exception)
+            {
+                // A platform that refuses the default renderer keeps the stock one.
+            }
+        }
+
+        /// <summary>Puts back the stock default renderer that <see cref="ApplyGlobalRenderer"/> replaced. Never throws.</summary>
+        public static void RevertGlobalRenderer()
+        {
+            if (!_globalRendererSet)
+            {
+                return;
+            }
+
+            try
+            {
+                ToolStripManager.Renderer = _stockGlobalRenderer;
+            }
+            catch (Exception)
+            {
+                // Nothing to restore beyond the stock renderer already in place.
+            }
+
+            _globalRendererSet = false;
         }
 
         private static ToolStripRenderer _darkRenderer;

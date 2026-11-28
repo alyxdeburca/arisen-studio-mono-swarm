@@ -232,6 +232,9 @@ namespace ArisenStudio.Forms.Pages.Library
             strip.BackColor = ToolbarFillColour;
             // L1 (CI run 18): the stock renderer draws a light 1 px edge on the strip's right and bottom. This page's strip uses the
             // renderer without the border; ActionStrip itself is not changed (Rivera's file).
+            // Custom render mode: the strip paints only through this renderer, so no system edge is drawn. CI run 19 still showed a light
+            // 1 px line on the strip's right and bottom edges (x 1551, y 238) with the default professional renderer.
+            strip.RenderMode = ToolStripRenderMode.Custom;
             strip.Renderer = new NoOutlineToolStripRenderer();
             toolbarFill.Dock = DockStyle.Fill;
             toolbarFill.BackColor = OldDarkSkin.Window;
@@ -484,9 +487,17 @@ namespace ArisenStudio.Forms.Pages.Library
         // Top of the editor row under the caption row (the caption row is 18 px at the top of the filter strip).
         private const int FilterEditorTop = 20;
 
-        // The toolbar renderer: the professional renderer without the strip's outline.
+        // The toolbar renderer (custom mode): fills the strip with the box colour and draws no edge.
         private sealed class NoOutlineToolStripRenderer : ToolStripProfessionalRenderer
         {
+            protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+            {
+                using (SolidBrush brush = new SolidBrush(ToolbarFillColour))
+                {
+                    e.Graphics.FillRectangle(brush, e.AffectedBounds);
+                }
+            }
+
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
             {
             }

@@ -88,7 +88,8 @@ namespace ArisenStudio.Forms.Tools.XBOX
             _menuProfile = new ToolStripMenuItem();
             _menuProfile.DropDownItems.AddRange(new ToolStripItem[] { _itemAddProfileDetails, _itemAddExistingProfile, _itemAddProfileFromConsole });
 
-            _menu = new MenuStrip();
+            // The menu bar was the stock cream band (CI run 19). It takes the shared dark renderer of the skin (OldDarkSkinControls).
+            _menu = new MenuStrip { Renderer = ArisenStudio.Controls.OldDarkSkinControls.DarkRenderer() };
             _menu.Items.AddRange(new ToolStripItem[] { _menuFile, _menuProfile });
 
             // Header fields
@@ -116,7 +117,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
             ToolFormSupport.AddRow(fields, _labelConsoleId, _textBoxConsoleId);
 
             // Images
-            _imageMenu = new ContextMenuStrip();
+            _imageMenu = new ContextMenuStrip { Renderer = ArisenStudio.Controls.OldDarkSkinControls.DarkRenderer() };
             _itemExtract = new ToolStripMenuItem();
             _itemReplace = new ToolStripMenuItem();
             _imageMenu.Items.AddRange(new ToolStripItem[] { _itemExtract, _itemReplace });

@@ -41,7 +41,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
         private readonly Label _labelIcon;
         private readonly TextBox _textBoxName;
         private readonly Button _buttonSetName;
-        private readonly ComboBox _comboIcon;
+        private readonly DarkComboBox _comboIcon;
         private readonly DarkGroupBox _groupNeighborhood;
 
         private readonly Label _labelTray;
@@ -111,7 +111,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
             _buttonSetName = ToolFormSupport.NewButton(this, 6);
             _buttonSetName.Margin = new Padding(0, 0, 0, pad / 2);
             // Explicit height: the combo's implicit (preferred) height is 20 px here, and its drawn box needs about 28 px (old 24 px at a 16 px line plus 8).
-            _comboIcon = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, 0, 0, pad / 2), Height = h + 8 };
+            _comboIcon = new DarkComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Margin = new Padding(0, 0, 0, pad / 2), Height = h + 8 };
             _comboIcon.Items.AddRange(new object[] { "Black", "Blue", "BlueGray", "White" });
 
             TableLayoutPanel neighborhood = ToolFormSupport.NewTable(new ColumnStyle(SizeType.AutoSize), new ColumnStyle(SizeType.Percent, 100F), new ColumnStyle(SizeType.AutoSize));

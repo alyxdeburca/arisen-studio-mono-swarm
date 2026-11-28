@@ -118,7 +118,8 @@ namespace ArisenStudio.Forms.Pages
             pickerDate.ShowCheckBox = true;
             pickerDate.Checked = false;
             // 114 px is the old width in Segoe UI; the picker is never narrower than its text (CI run 7 cut "11/28/2026" to "11/28/20").
-            pickerDate.Width = Math.Max(114, TextRenderer.MeasureText("00/00/0000 ", pickerDate.Font).Width + 40);
+            // +64: the picker has its check box and calendar button, which take about 50 px beside the text (CI run 19 still cut it).
+            pickerDate.Width = Math.Max(114, TextRenderer.MeasureText("00/00/0000 ", pickerDate.Font).Width + 64);
             pickerDate.ValueChanged += Filter_Changed;
             FlowLayoutPanel dateBox = new FlowLayoutPanel();
             dateBox.AutoSize = true;
