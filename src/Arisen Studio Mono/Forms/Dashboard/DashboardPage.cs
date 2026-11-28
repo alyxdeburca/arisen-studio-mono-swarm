@@ -910,6 +910,14 @@ namespace ArisenStudio.Forms.Dashboard
             bool empty = announcementsItemsHost.Content.Controls.Count < 1;
             noAnnouncements.Visible = empty;
             announcementsItemsHost.Visible = !empty;
+
+            // CI live capture (run 28): with an announcement the "No announcements" placeholder stayed on the left half of the card.
+            // When items exist the placeholder is hidden explicitly and the item host is brought to the front of the card.
+            if (!empty)
+            {
+                noAnnouncements.Visible = false;
+                announcementsItemsHost.BringToFront();
+            }
         }
 
         private void ButtonPrevious_Click(object sender, EventArgs e)
