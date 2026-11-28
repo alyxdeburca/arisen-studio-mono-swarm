@@ -197,9 +197,9 @@ namespace ArisenStudio.Shell
             // The selected tab is bold and white; the other is muted (VISUAL-PLAN R2, windows-readme-dashboard.png).
             foreach (KeyValuePair<string, Button> button in _tabButtons)
             {
-                bool selected = button.Key == tab;
-                button.Value.Font = selected ? _boldFont : Font;
-                button.Value.ForeColor = selected ? OldDarkSkin.Text : OldDarkSkin.TextMuted;
+                bool isSelectedTab = button.Key == tab;
+                button.Value.Font = isSelectedTab ? _boldFont : Font;
+                button.Value.ForeColor = isSelectedTab ? OldDarkSkin.Text : OldDarkSkin.TextMuted;
             }
 
             // Windows: a 2 px blue (0,120,215) line under the active tab only. The strip is always 2 px tall (a colour change, not

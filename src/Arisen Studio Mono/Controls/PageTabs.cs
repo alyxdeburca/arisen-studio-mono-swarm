@@ -74,7 +74,7 @@ namespace ArisenStudio.Controls
                 Appearance = TabAppearance.Buttons,
                 SizeMode = TabSizeMode.Fixed,
                 Margin = Padding.Empty,
-                Padding = Padding.Empty,
+                Padding = new Point(0, 0),
                 BackColor = PanelColour(),
                 ForeColor = TextColour()
             };
