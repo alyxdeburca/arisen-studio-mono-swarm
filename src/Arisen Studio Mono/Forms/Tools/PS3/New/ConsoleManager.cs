@@ -77,7 +77,8 @@ namespace ArisenStudio.Forms.Tools.PS3
             // Old layout: Firmware Version / Firmware Type / Core Version on the left (values at x139), Temperatures heading and CELL / RSX on the right (x233, values x279).
             TableLayoutPanel details = ToolFormSupport.NewTable(
                 new ColumnStyle(SizeType.AutoSize),
-                new ColumnStyle(SizeType.Absolute, h * 6),
+                // CI run 11: the Temperatures heading spans the last two columns and was cut to "Tempera". The value column is narrower now.
+                new ColumnStyle(SizeType.Absolute, h * 4),
                 new ColumnStyle(SizeType.AutoSize),
                 new ColumnStyle(SizeType.Percent, 100F));
 

@@ -73,6 +73,12 @@ namespace ArisenStudio.Forms.Tools.XBOX
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Key", HeaderText = "Key", FillWeight = 40F });
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Value", HeaderText = "Value", FillWeight = 60F });
 
+            // CI run 11: the header was the light default with a white block over the first cell ("Key"). The header takes the skin colours here.
+            _grid.EnableHeadersVisualStyles = false;
+            _grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            _grid.ColumnHeadersDefaultCellStyle.BackColor = ArisenStudio.Controls.OldDarkSkin.HeaderBack;
+            _grid.ColumnHeadersDefaultCellStyle.ForeColor = ArisenStudio.Controls.OldDarkSkin.Text;
+
             _labelEquals = ToolFormSupport.NewLabel("=");
             _textBoxKey = new TextBox { Width = h * 6, Margin = Padding.Empty };
             _textBoxValue = new TextBox { Dock = DockStyle.Fill, Margin = Padding.Empty };

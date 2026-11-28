@@ -55,6 +55,12 @@ namespace ArisenStudio.Forms.Tools.PS3
             };
             _grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "FilePath", HeaderText = "File Path", SortMode = DataGridViewColumnSortMode.NotSortable });
 
+            // CI run 11: the header was the light default and its first cell showed a white block over "File Path". The header takes the skin colours here.
+            _grid.EnableHeadersVisualStyles = false;
+            _grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            _grid.ColumnHeadersDefaultCellStyle.BackColor = ArisenStudio.Controls.OldDarkSkin.HeaderBack;
+            _grid.ColumnHeadersDefaultCellStyle.ForeColor = ArisenStudio.Controls.OldDarkSkin.Text;
+
             _buttonRestoreDefault = ToolFormSupport.NewButton(this, 9);
             _buttonRestoreBackup = ToolFormSupport.NewButton(this, 9);
             _buttonSaveUpdate = ToolFormSupport.NewButton(this, 9);

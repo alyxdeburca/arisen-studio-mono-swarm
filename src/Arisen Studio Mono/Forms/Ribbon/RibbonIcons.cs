@@ -110,6 +110,8 @@ namespace ArisenStudio.Shell
                 {
                     if (stream == null)
                     {
+                        // Visible in the build log (CI page capture reads stdout): the embedded icon is not in the assembly.
+                        Console.WriteLine("RIBBON-ICON-MISSING " + resourceName);
                         return null;
                     }
 
@@ -120,8 +122,9 @@ namespace ArisenStudio.Shell
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine("RIBBON-ICON-ERROR " + resourceName + ": " + ex.Message);
                 return null;
             }
         }

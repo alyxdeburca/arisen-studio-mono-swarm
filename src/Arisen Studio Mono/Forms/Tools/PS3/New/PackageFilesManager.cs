@@ -51,6 +51,10 @@ namespace ArisenStudio.Forms.Tools.PS3
             _listPackages.Columns.Add("Modified Date", h * 9);
             _listPackages.Columns.Add("File Size", h * 9);
 
+            // CI run 11: the empty list showed no column headers (dark on dark). The same owner-drawn dark header and rows as the
+            // GameRegions and GameUpdatesFinder lists.
+            DarkListRows.Attach(_listPackages);
+
             _buttonInstall = ToolFormSupport.NewButton(this, 8);
             _buttonDownload = ToolFormSupport.NewButton(this, 8);
             _buttonDelete = ToolFormSupport.NewButton(this, 8);

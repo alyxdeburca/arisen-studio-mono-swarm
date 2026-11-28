@@ -164,7 +164,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             TableLayoutPanel body = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                AutoSize = true,
+                AutoSize = false,
                 ColumnCount = 1,
                 RowCount = 2,
                 Margin = Padding.Empty,
@@ -172,8 +172,9 @@ namespace ArisenStudio.Forms.Dialogs.Details
                 Padding = new Padding(h, pad, h, pad)
             };
             _ = body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            // Stats take their own height; the tabs fill the rest directly under them (CI screenshot: a gap sat above the tabs).
             _ = body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            _ = body.RowStyles.Add(new RowStyle(SizeType.Absolute, h * 23));
+            _ = body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             body.Controls.Add(statsGrid, 0, 0);
             body.Controls.Add(_tabs, 0, 1);
 
@@ -506,7 +507,8 @@ namespace ArisenStudio.Forms.Dialogs.Details
                 Dock = DockStyle.Fill,
                 IntegralHeight = false,
                 TabStop = false,
-                Margin = Padding.Empty
+                Margin = Padding.Empty,
+                BorderStyle = BorderStyle.None // a 20 px collapsed row cannot fit one path inside a sunken border (CI screenshot)
             };
             pathList.MinimumSize = new Size(1, 1);
             foreach (string path in installPaths)

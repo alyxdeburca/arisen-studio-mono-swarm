@@ -56,9 +56,12 @@ namespace ArisenStudio.Forms.Dialogs
             };
 
             // Shown instead of the panel when there are no profiles.
+            // The empty-state text is drawn in the dark palette. CI screenshot ci-run11 showed an empty box: the labels kept
+            // the stock black text, which does not show on the dark group.
             _noConsoleProfiles = new NoProfilesItem
             {
                 Dock = DockStyle.Fill,
+                ForeColor = OldDarkSkin.Text,
                 Visible = false
             };
 

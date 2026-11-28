@@ -165,6 +165,20 @@ namespace ArisenStudio.Forms.Dialogs
                 BackgroundColor = OldDarkSkin.Window,
                 Margin = new Padding(0)
             };
+            // Explicit dark palette for the grid and its headers. The CI screenshot (ci-run11) showed the stock cream header
+            // with clipped text, so the header colours are set here rather than left to the visual style.
+            _gridFiles.EnableHeadersVisualStyles = false;
+            _gridFiles.BackgroundColor = OldDarkSkin.Window;
+            _gridFiles.DefaultCellStyle.BackColor = OldDarkSkin.Input;
+            _gridFiles.DefaultCellStyle.ForeColor = OldDarkSkin.Text;
+            _gridFiles.DefaultCellStyle.SelectionBackColor = OldDarkSkin.Selection;
+            _gridFiles.DefaultCellStyle.SelectionForeColor = OldDarkSkin.Text;
+            _gridFiles.ColumnHeadersDefaultCellStyle.BackColor = OldDarkSkin.Panel;
+            _gridFiles.ColumnHeadersDefaultCellStyle.ForeColor = OldDarkSkin.Text;
+            _gridFiles.ColumnHeadersDefaultCellStyle.SelectionBackColor = OldDarkSkin.Panel;
+            _gridFiles.ColumnHeadersDefaultCellStyle.SelectionForeColor = OldDarkSkin.Text;
+            _gridFiles.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
+            _gridFiles.GridColor = OldDarkSkin.GridLine;
             _gridFiles.Columns.Add(new DataGridViewTextBoxColumn { Name = "LocalFile" });
             _gridFiles.Columns.Add(new DataGridViewTextBoxColumn { Name = "InstallPath" });
 

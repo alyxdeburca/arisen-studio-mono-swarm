@@ -138,8 +138,9 @@ namespace ArisenStudio.Forms.Dialogs.Details
                 Padding = new Padding(h, pad, h, pad)
             };
             _ = body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            // Stats take their own height; the tabs fill the rest directly under them (CI screenshot: a gap sat above the tabs).
             _ = body.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            _ = body.RowStyles.Add(new RowStyle(SizeType.Absolute, h * 21));
+            _ = body.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             body.Controls.Add(statsGrid, 0, 0);
             body.Controls.Add(_tabs, 0, 1);
 

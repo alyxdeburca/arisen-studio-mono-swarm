@@ -181,6 +181,19 @@ namespace ArisenStudio.Shell
                 Pump(shell);
                 Console.WriteLine("PAGE-CAPTURE-SCROLLBARS " + key + " " + ArisenStudio.Controls.NativeScrollBarSkin.Describe());
 
+                // CI: ARISEN_RIBBON_TAB=Tools captures the page with the Tools ribbon tab selected (default: Home).
+                string ribbonTab = Environment.GetEnvironmentVariable("ARISEN_RIBBON_TAB");
+                if (!string.IsNullOrEmpty(ribbonTab))
+                {
+                    RibbonHost ribbonHost = FindRibbonHost(shell);
+                    if (ribbonHost != null)
+                    {
+                        ribbonHost.SelectTab(ribbonTab);
+                        shell.PerformLayout();
+                        Pump(shell);
+                    }
+                }
+
                 Control page = ActivePage(shell);
                 if (page == null)
                 {
@@ -487,6 +500,26 @@ namespace ArisenStudio.Shell
         }
 
         // Visible controls only, as PageCaptureHarness does.
+        private static RibbonHost FindRibbonHost(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                RibbonHost host = child as RibbonHost;
+                if (host != null)
+                {
+                    return host;
+                }
+
+                RibbonHost nested = FindRibbonHost(child);
+                if (nested != null)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
+        }
+
         private static void CollectUnsized(Control control, string path, IList<Control> controls, IList<string> paths)
         {
             foreach (Control child in control.Controls)

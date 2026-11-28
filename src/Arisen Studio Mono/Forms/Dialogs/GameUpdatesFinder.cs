@@ -141,9 +141,13 @@ namespace ArisenStudio.Forms.Tools.PS3
                 UseMnemonic = false,
                 Text = "Title ID"
             };
+            // The label is wider than the old 45 px gap at this font (CI screenshot ci-run11: the text box touched "Title ID"),
+            // so the box and the Search button move right by the measured label width.
+            int labelGap = Math.Max(4, Font.Height / 2);
+            int titleIdBoxLeft = 12 + TextRenderer.MeasureText("Title ID", Font).Width + labelGap;
             _textBoxTitleId = new TextBox
             {
-                Location = new Point(57, 12),
+                Location = new Point(titleIdBoxLeft, 12),
                 Size = new Size(100, 24),
                 // Old: TextBoxTitleID.EditValue = "e.g. BLES01807" (Designer :95), a value, not a placeholder.
                 Text = "e.g. BLES01807",
@@ -151,7 +155,7 @@ namespace ArisenStudio.Forms.Tools.PS3
             };
             _buttonSearch = new Button
             {
-                Location = new Point(163, 12),
+                Location = new Point(titleIdBoxLeft + 100 + labelGap, 12),
                 Size = new Size(67, 24),
                 Text = "Search",
                 TabIndex = 1
@@ -226,7 +230,8 @@ namespace ArisenStudio.Forms.Tools.PS3
             _buttonCopySha1 = new Button
             {
                 Location = new Point(205, 351),
-                Size = new Size(156, 24),
+                // Widened: at this font "Copy SHA1 to Clipboard" was clipped to "Copy SHA1 to" in the CI screenshot (ci-run11).
+                Size = new Size(190, 24),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
                 Enabled = false,
                 Text = "Copy SHA1 to Clipboard",
@@ -235,8 +240,8 @@ namespace ArisenStudio.Forms.Tools.PS3
             _buttonCopySha1.Click += ButtonCopySha1_Click;
             _buttonCopyUrl = new Button
             {
-                Location = new Point(367, 351),
-                Size = new Size(148, 24),
+                Location = new Point(401, 351),
+                Size = new Size(190, 24),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
                 Enabled = false,
                 Text = "Copy URL to Clipboard",

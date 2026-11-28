@@ -160,7 +160,8 @@ namespace ArisenStudio.Forms.Tools.XBOX
             _buttonSetLeds = ToolFormSupport.NewButton(this, 8);
             _buttonSetLeds.Dock = DockStyle.Fill; // spans the four columns, as the old full-width button does
 
-            TableLayoutPanel leds = ToolFormSupport.NewTable(new ColumnStyle(SizeType.Percent, 25F), new ColumnStyle(SizeType.Percent, 25F), new ColumnStyle(SizeType.Percent, 25F), new ColumnStyle(SizeType.Percent, 25F));
+            // CI run 11: four equal 25% columns cut "Bottom Right:" at the group edge. Each column now fits its widest label.
+            TableLayoutPanel leds = ToolFormSupport.NewTable(new ColumnStyle(SizeType.AutoSize), new ColumnStyle(SizeType.AutoSize), new ColumnStyle(SizeType.AutoSize), new ColumnStyle(SizeType.AutoSize));
             leds.RowCount = 2;
             leds.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             leds.RowStyles.Add(new RowStyle(SizeType.AutoSize));

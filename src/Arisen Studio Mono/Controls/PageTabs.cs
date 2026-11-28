@@ -40,6 +40,10 @@ namespace ArisenStudio.Controls
         public PageTabs()
         {
             Font = SystemFonts.MessageBoxFont;
+            // Tab strip and page body take the skin's panel colour. The stock control colour is cream on Windows, which showed
+            // as a cream band behind the tabs and a cream frame round the body (CI screenshots, GameModDialog.png).
+            BackColor = PanelColour();
+            ForeColor = TextColour();
 
             _tabs = new TabControl
             {
@@ -51,6 +55,8 @@ namespace ArisenStudio.Controls
                 SizeMode = TabSizeMode.Normal,
             };
             _tabs.ItemSize = new Size(0, SystemFonts.MessageBoxFont.Height + 14);
+            _tabs.BackColor = PanelColour();
+            _tabs.ForeColor = TextColour();
             // The tab drawing (flat, dark, accent under the selected tab) is the shared one in OldDarkSkinControls.DrawTab.
             OldDarkSkinControls.ThemeTabControl(_tabs);
             _tabs.SelectedIndexChanged += OnTabsSelectedIndexChanged;
@@ -110,7 +116,10 @@ namespace ArisenStudio.Controls
 
             var page = new TabPage(title);
             page.Name = id;
-            page.UseVisualStyleBackColor = true;
+            // The page body takes the skin colours too (UseVisualStyleBackColor would paint the stock cream).
+            page.UseVisualStyleBackColor = false;
+            page.BackColor = PanelColour();
+            page.ForeColor = TextColour();
             page.Padding = PagePadding();
             content.Dock = DockStyle.Fill;
             page.Controls.Add(content);
@@ -234,6 +243,17 @@ namespace ArisenStudio.Controls
         {
             int margin = Math.Max(3, Font.Height / 3);
             return new Padding(margin);
+        }
+
+        // The skin's colours when it is on (OldDarkSkin.Enabled), else the stock ones. Same rule as DataViewDialog.
+        private static Color PanelColour()
+        {
+            return OldDarkSkin.Enabled ? OldDarkSkin.Panel : SystemColors.Control;
+        }
+
+        private static Color TextColour()
+        {
+            return OldDarkSkin.Enabled ? OldDarkSkin.Text : SystemColors.ControlText;
         }
     }
 }

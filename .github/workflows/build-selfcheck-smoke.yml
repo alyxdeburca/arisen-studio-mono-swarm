@@ -65,6 +65,12 @@ jobs:
             echo "== $f"; docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --form $f --capture /work/captures/forms/$f.png 2>&1 | tail -8 || true
           done 2>&1 | tee logs/06-smoke-forms.log
           ls -la captures/forms | tee -a logs/06-smoke-forms.log
+      - name: Release smoke, Tools ribbon tab (non-fatal, for triage)
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p captures/tools-tab && sudo chmod -R 777 captures
+          docker run --rm -e ARISEN_RIBBON_TAB=Tools -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --page dashboard --capture /work/captures/tools-tab 2>&1 | tail -20 | tee logs/07-tools-tab.log
       - name: Collect build logs
         if: always()
         run: |

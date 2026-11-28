@@ -50,14 +50,15 @@ namespace ArisenStudio.Shell
                     Dock = DockStyle.Fill,
                     AutoSize = true,
                     AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                    WrapContents = false,
+                    // Groups wrap to a second row when the window is narrower than the groups (CI run 10 cut Quick Settings at the edge).
+                    WrapContents = true,
                     FlowDirection = FlowDirection.LeftToRight,
                     Padding = new Padding(4, 2, 4, 2),
                     Margin = Padding.Empty,
                     Visible = false
                 };
+                // Only the selected page is a child of the content panel (SelectTab), so the other page cannot show through.
                 _tabPages[tab] = page;
-                _content.Controls.Add(page);
             }
             Controls.Add(_content);
 
@@ -175,10 +176,14 @@ namespace ArisenStudio.Shell
                 return;
             }
 
-            foreach (KeyValuePair<string, FlowLayoutPanel> page in _tabPages)
-            {
-                page.Value.Visible = page.Key == tab;
-            }
+            // Swap the page in the content panel: the other tab's page is removed, not just hidden (CI run 10 showed controls of the
+            // hidden page at the left edge of the visible one).
+            FlowLayoutPanel selected = _tabPages[tab];
+            _content.SuspendLayout();
+            _content.Controls.Clear();
+            selected.Visible = true;
+            _content.Controls.Add(selected);
+            _content.ResumeLayout(true);
 
             foreach (KeyValuePair<string, Button> button in _tabButtons)
             {
