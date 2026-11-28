@@ -13,17 +13,40 @@ namespace ArisenStudio.Controls
     {
         protected override void OnPaint(PaintEventArgs e)
         {
-            base.OnPaint(e);
-            if (!AppFonts.FakeBoldNeeded || e == null || e.Graphics == null || string.IsNullOrEmpty(Text))
+            if (!AppFonts.FakeBoldNeeded || e == null || e.Graphics == null)
+            {
+                base.OnPaint(e);
+                return;
+            }
+
+            // CI run 47: calling base.OnPaint and then drawing a top-left copy drew the text twice at different places whenever the label
+            // was taller than its text (headings were doubled). In fake mode the label paints its own text, twice, with the alignment of
+            // TextAlign: the second copy 1 px to the right makes the strokes heavier. (Background was painted by OnPaintBackground.)
+            if (string.IsNullOrEmpty(Text))
             {
                 return;
             }
 
-            // Second copy 1 px right, same flags as the first (Left, top-aligned, no prefix, wrapped to the width like Label).
             Rectangle area = ClientRectangle;
+            area.Width = Math.Max(1, area.Width - 1);
+            TextFormatFlags flags = TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak;
+            switch (TextAlign)
+            {
+                case ContentAlignment.TopCenter: flags |= TextFormatFlags.HorizontalCenter | TextFormatFlags.Top; break;
+                case ContentAlignment.TopRight: flags |= TextFormatFlags.Right | TextFormatFlags.Top; break;
+                case ContentAlignment.MiddleLeft: flags |= TextFormatFlags.Left | TextFormatFlags.VerticalCenter; break;
+                case ContentAlignment.MiddleCenter: flags |= TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter; break;
+                case ContentAlignment.MiddleRight: flags |= TextFormatFlags.Right | TextFormatFlags.VerticalCenter; break;
+                case ContentAlignment.BottomLeft: flags |= TextFormatFlags.Left | TextFormatFlags.Bottom; break;
+                case ContentAlignment.BottomCenter: flags |= TextFormatFlags.HorizontalCenter | TextFormatFlags.Bottom; break;
+                case ContentAlignment.BottomRight: flags |= TextFormatFlags.Right | TextFormatFlags.Bottom; break;
+                default: flags |= TextFormatFlags.Left | TextFormatFlags.Top; break;
+            }
+
+            Color colour = Enabled ? ForeColor : OldDarkSkin.Disabled;
+            TextRenderer.DrawText(e.Graphics, Text, Font, area, colour, flags);
             area.Offset(1, 0);
-            TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak;
-            TextRenderer.DrawText(e.Graphics, Text, Font, area, ForeColor, flags);
+            TextRenderer.DrawText(e.Graphics, Text, Font, area, colour, flags);
         }
     }
 }
