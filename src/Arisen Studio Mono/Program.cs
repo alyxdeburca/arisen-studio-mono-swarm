@@ -451,6 +451,9 @@ namespace ArisenStudio
             bool ok = false;
             try
             {
+                // The real app themes every open form from Application.Idle (OldDarkSkin.Attach on the shell). A bare dialog opened
+                // by --form has no shell, so theme it here, then let the layout run, to capture what the user would see.
+                try { ArisenStudio.Controls.OldDarkSkin.Apply(f); Application.DoEvents(); } catch (Exception) { }
                 using (Bitmap b = new Bitmap(f.Width, f.Height))
                 {
                     try
