@@ -80,7 +80,7 @@ namespace ArisenStudio.Controls
 
             Size text = TextRenderer.MeasureText(DisplayCaption(), Font, new Size(int.MaxValue, int.MaxValue),
                 TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
-            int pad = Font.Height;
+            int pad = Font.Height / 2 + 2;
             return new Size(Image.Width + 6 + text.Width + pad * 2, Math.Max(text.Height, Image.Height) + 12);
         }
 
