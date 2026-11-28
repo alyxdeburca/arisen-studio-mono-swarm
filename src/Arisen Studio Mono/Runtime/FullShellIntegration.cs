@@ -308,6 +308,20 @@ namespace ArisenStudio.Runtime
                 {
                     services.StartupAsync = delegate { return LoadStartupDataAsync(adapters, dialogs, feeds); };
                 }
+                else if (Environment.GetEnvironmentVariable("ARISEN_CAPTURE_LIVE") == "1")
+                {
+                    // CI page captures only (ARISEN_CAPTURE_LIVE=1): load the real catalogue over the network, synchronously, before the
+                    // shell is shown, so the screenshots show real mods and favourites. Never set in normal use; failures only print.
+                    try
+                    {
+                        LoadDatabaseAsync(adapters, dialogs, feeds, true).GetAwaiter().GetResult();
+                        Console.WriteLine("CAPTURE-LIVE-OK catalogue loaded");
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine("CAPTURE-LIVE-FAIL " + ex.GetType().Name + ": " + ex.Message);
+                    }
+                }
 
                 // Old rule (MainWindow.cs:203, 227): the database load runs only when the internet check passes.
                 // The check runs once here, before ShellController's Shown handler reads InternetCheckPassed. Smoke mode: no check.
