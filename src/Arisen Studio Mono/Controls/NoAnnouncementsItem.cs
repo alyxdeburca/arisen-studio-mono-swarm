@@ -149,9 +149,11 @@ namespace ArisenStudio.Controls
                 LabelTitle.MaximumSize = cap;
             }
 
-            if (LabelSubTitle.MaximumSize != cap)
+            // CI run 16: "No news is good news!" showed as "No news is good" because the capped label wrapped and the second line was
+            // lost in the auto-sized row. The line is short, so the subtitle has no width cap; the title keeps its cap.
+            if (LabelSubTitle.MaximumSize != Size.Empty)
             {
-                LabelSubTitle.MaximumSize = cap;
+                LabelSubTitle.MaximumSize = Size.Empty;
             }
         }
 

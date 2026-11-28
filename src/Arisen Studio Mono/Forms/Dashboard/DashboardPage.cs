@@ -406,7 +406,7 @@ namespace ArisenStudio.Forms.Dashboard
                 foreach (FavoriteModInfo mod in mods)
                 {
                     FavoriteModInfo captured = mod;
-                    TileCard modTile = panel.AddTile(ModsGroup, captured.CategoryTitle, captured.ModName, TileSize.Normal, null,
+                    TileCard modTile = modsPanel.AddTile(ModsGroup, captured.CategoryTitle, captured.ModName, TileSize.Normal, null,
                         delegate { FavoriteModClicked?.Invoke(this, new FavoriteModEventArgs(captured)); });
                     // The Windows mod tiles are solid blue with white text (MainWindow.Designer.cs:3158, TileItemFavoriteMods 0,120,215).
                     // Old FavoriteModItem (MainWindow.cs:1719-1744): blue for PS3 and PS4, green (26,163,86) for Xbox 360.
@@ -582,20 +582,20 @@ namespace ArisenStudio.Forms.Dashboard
                 title.Text = group.Title ?? string.Empty;
                 statsHost.Controls.Add(title);
 
-                List<string> lines = new List<string>();
+                // One label per line (CI run 16: the multi-line label cut its last line, "0 Game Saves" showed as "0 Game").
+                // A 2 px gap under each line (visual plan D5).
                 foreach (StatLine line in group.Lines)
                 {
-                    lines.Add(line.Count.ToString("N0") + " " + line.Label);
+                    Label row = new Label();
+                    row.AutoSize = true;
+                    row.UseMnemonic = false;
+                    row.Font = Font;
+                    row.ForeColor = OldDarkSkin.Text;
+                    row.BackColor = CardBack;
+                    row.Margin = new Padding(0, 0, 0, 2);
+                    row.Text = line.Count.ToString("N0") + " " + line.Label;
+                    statsHost.Controls.Add(row);
                 }
-                Label body = new Label();
-                body.AutoSize = true;
-                body.UseMnemonic = false;
-                body.Font = Font;
-                body.ForeColor = OldDarkSkin.Text;
-                body.BackColor = CardBack;
-                body.Margin = Padding.Empty;
-                body.Text = string.Join(Environment.NewLine, lines.ToArray());
-                statsHost.Controls.Add(body);
             }
             statsHost.ResumeLayout(true);
 
@@ -660,17 +660,19 @@ namespace ArisenStudio.Forms.Dashboard
         /// <summary>A header strip above a body. A null header gives a body-only section.</summary>
         private static Control MakeSection(Control headerRow, Control body, int gap)
         {
-            // The card frame: a 1 px line in CardBorder around the header and body (windows-readme-dashboard.png: the border
-            // pixels are (64,64,64) on the card colour (32,32,32), measured at x 199, y 189, x 1109).
+            // The card frame (visual plan D1, CI run 16): a filled rounded card with no grey outline. The frame's region is the
+            // rounded rectangle, so the corners show the page colour. The content sits CardPadding px inside the card edge.
             Panel frame = new Panel();
             frame.Dock = DockStyle.Fill;
             frame.Margin = new Padding(gap);
-            frame.Padding = new Padding(1);
-            frame.BackColor = CardBorder;
+            frame.Padding = Padding.Empty;
+            frame.BackColor = CardBack;
+            frame.Resize += delegate { ApplyCardRegion(frame); };
 
             TableLayoutPanel section = new TableLayoutPanel();
             section.Dock = DockStyle.Fill;
             section.Margin = Padding.Empty;
+            section.Padding = new Padding(CardPadding);
             section.BackColor = CardBack;
             section.ColumnCount = 1;
             section.RowCount = 2;
@@ -690,7 +692,31 @@ namespace ArisenStudio.Forms.Dashboard
             section.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             section.Controls.Add(body, 0, 1);
             frame.Controls.Add(section);
+            ApplyCardRegion(frame);
             return frame;
+        }
+
+        /// <summary>
+        /// Clips a card frame to a rounded rectangle (SkinShapes, radius <see cref="CardRadius"/>, clamped to half the smaller side).
+        /// The frame's children are clipped by the same region, so the card corners are rounded as well. The old region is disposed.
+        /// </summary>
+        private static void ApplyCardRegion(Panel frame)
+        {
+            if (frame == null || frame.Width <= 0 || frame.Height <= 0)
+            {
+                return;
+            }
+
+            Region old = frame.Region;
+            using (GraphicsPath path = SkinShapes.RoundedPath(new Rectangle(0, 0, frame.Width, frame.Height), CardRadius))
+            {
+                frame.Region = new Region(path);
+            }
+
+            if (old != null)
+            {
+                old.Dispose();
+            }
         }
 
         /// <summary>
@@ -779,7 +805,7 @@ namespace ArisenStudio.Forms.Dashboard
                     return;
                 }
 
-                if (IsDisposed || owner != favourites || card.IsDisposed)
+                if (IsDisposed || (owner != favourites && owner != favouriteMods) || card.IsDisposed)
                 {
                     image.Dispose();
                     return;
@@ -801,6 +827,13 @@ namespace ArisenStudio.Forms.Dashboard
                 favouritesHost.Controls.Remove(favourites);
                 favourites.Dispose();
                 favourites = null;
+            }
+
+            if (favouriteMods != null)
+            {
+                favouriteModsHost.Controls.Remove(favouriteMods);
+                favouriteMods.Dispose();
+                favouriteMods = null;
             }
 
             foreach (Image image in ownedImages)
