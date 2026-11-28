@@ -648,11 +648,12 @@ namespace ArisenStudio.Controls
                 NativeScrollBarSkin.TryRecolour(control);
             }
 
-            // A height the page set itself (anything but the WinForms default) is left alone: the skin never overrides an explicit row
-            // or header height (settled row metrics, board addendum). The defaults are TreeView.ItemHeight 16, RowTemplate.Height 22,
-            // ColumnHeadersHeight 23.
+            // A height the page set itself is left alone: the skin never overrides an explicit row or header height (settled row
+            // metrics, board addendum). A tree whose ItemHeight is not set reports the WinForms default, which is 16 or lower on the
+            // builders (Mono returned a value other than 16 for an unset tree, CI run 2), so "not set" means at most DefaultTreeItemHeight.
+            // RowTemplate.Height 22 and ColumnHeadersHeight 23 stay exact-match, as they are read from real grid defaults.
             TreeView tree = control as TreeView;
-            if (tree != null && tree.ItemHeight == DefaultTreeItemHeight && tree.ItemHeight < rowHeight)
+            if (tree != null && ShouldRaiseTreeItemHeight(tree.ItemHeight, rowHeight))
             {
                 tree.ItemHeight = rowHeight;
             }
@@ -680,6 +681,16 @@ namespace ArisenStudio.Controls
                     button.MinimumSize = new Size(button.MinimumSize.Width, minimumHeight);
                 }
             }
+        }
+
+        /// <summary>
+        /// Whether the skin raises a tree's ItemHeight to the row height: only when the page has not set a real height (any value
+        /// at or below <see cref="DefaultTreeItemHeight"/>, which covers an unset tree on every builder) and the row height is larger.
+        /// A page's own height (for example NavListPanel's font + 12) is never lowered or replaced. Pure.
+        /// </summary>
+        public static bool ShouldRaiseTreeItemHeight(int itemHeight, int rowHeight)
+        {
+            return itemHeight <= DefaultTreeItemHeight && itemHeight < rowHeight;
         }
 
         // The font to use for a control: the same font when it is large enough, else a font of the same family and style at

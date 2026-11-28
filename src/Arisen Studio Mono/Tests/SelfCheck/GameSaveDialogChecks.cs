@@ -82,18 +82,35 @@ namespace ArisenStudio.Tests.SelfCheck
             throw new SelfCheckFailure("nothing in row " + row + " of the table");
         }
 
+        // Finds the 'Installation Files' toggle by its caption, wherever it sits in the row. The actions panel is in column 1
+        // beside the name (not in a fixed row index), so no row index is used.
         private static Button ToggleOf(TableLayoutPanel row)
         {
-            Control actions = At(row, 3);
-            foreach (Control control in actions.Controls)
+            Button button = FindButton(row, "Installation Files");
+            if (button == null)
+            {
+                throw new SelfCheckFailure("no 'Installation Files' button in the download row");
+            }
+            return button;
+        }
+
+        private static Button FindButton(Control parent, string text)
+        {
+            foreach (Control control in parent.Controls)
             {
                 Button button = control as Button;
-                if (button != null && button.Text == "Installation Files")
+                if (button != null && button.Text == text)
                 {
                     return button;
                 }
+
+                Button nested = FindButton(control, text);
+                if (nested != null)
+                {
+                    return nested;
+                }
             }
-            throw new SelfCheckFailure("no 'Installation Files' button in the actions row");
+            return null;
         }
 
         private static float ExpandedHeight(GameSaveDialog dialog, int pathCount)
