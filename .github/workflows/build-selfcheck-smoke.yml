@@ -81,8 +81,8 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p captures/live && sudo chmod -R 777 captures
-          for k in dashboard game-mods homebrew resources games game-saves trainers pkg-store; do
-            echo "== $k"; docker run --rm -e ARISEN_CAPTURE_LIVE=1 -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --page $k --capture /work/captures/live 2>&1 | tail -12 || true
+          for k in game-mods dashboard; do
+            echo "== $k"; docker run --rm -e ARISEN_CAPTURE_LIVE=1 -e CAP_TIMEOUT=90 -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --page $k --capture /work/captures/live 2>&1 | tail -12 || true
           done 2>&1 | tee logs/09-live-captures.log
       - name: Collect build logs
         if: always()

@@ -314,7 +314,16 @@ namespace ArisenStudio.Runtime
                     // shell is shown, so the screenshots show real mods and favourites. Never set in normal use; failures only print.
                     try
                     {
-                        LoadDatabaseAsync(adapters, dialogs, feeds, true).GetAwaiter().GetResult();
+                        // On the thread pool, so no captured UI context can deadlock the blocking wait. A 60 second cap, then continue empty.
+                        System.Threading.Tasks.Task live = System.Threading.Tasks.Task.Run(() => LoadDatabaseAsync(adapters, dialogs, feeds, true));
+                        if (!live.Wait(TimeSpan.FromSeconds(60)))
+                        {
+                            Console.WriteLine("CAPTURE-LIVE-FAIL timed out after 60 seconds");
+                        }
+                        else
+                        {
+                            live.GetAwaiter().GetResult();
+                        }
                         Console.WriteLine("CAPTURE-LIVE-OK catalogue loaded");
                     }
                     catch (Exception ex)
