@@ -99,6 +99,29 @@ namespace ArisenStudio.Shell
             SelectTab(HomeTab);
         }
 
+        /// <summary>
+        /// Gives every ToolStrip in the ribbon the borderless renderer again. The skin (OldDarkSkin.Attach) gives each strip its dark
+        /// renderer, which draws the outlines and the long line under the tab row (CI run 19). The ribbon is built before Attach runs,
+        /// so ShellForm calls this after Attach. UI thread only.
+        /// </summary>
+        public void UseBorderlessRenderers()
+        {
+            ApplyBorderlessRenderer(this);
+        }
+
+        private static void ApplyBorderlessRenderer(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                ToolStrip strip = child as ToolStrip;
+                if (strip != null)
+                {
+                    strip.Renderer = new BorderlessRenderer();
+                }
+                ApplyBorderlessRenderer(child);
+            }
+        }
+
         /// <summary>The strip on the right of the tab row (donate and update buttons).</summary>
         public ActionStrip HeaderStrip { get; private set; }
 
@@ -168,7 +191,8 @@ namespace ArisenStudio.Shell
             // The separator: a 1 px line on the right edge, in the padding the column keeps for it.
             column.Paint += delegate (object sender, PaintEventArgs e)
             {
-                using (Pen pen = new Pen(OldDarkSkin.Border))
+                // The Windows group separator is #383838 (CI run 19 asked for it; the skin border is lighter).
+                using (Pen pen = new Pen(Color.FromArgb(0x38, 0x38, 0x38)))
                 {
                     int x = column.ClientSize.Width - 1;
                     e.Graphics.DrawLine(pen, x, 0, x, column.ClientSize.Height);

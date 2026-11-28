@@ -27,9 +27,9 @@ namespace ArisenStudio.Forms.Dashboard
 
         // Card look (visual plan D1, CI run 16): a filled rounded card #252525, one step lighter than the page (#202020), with no
         // grey outline. The corners come from the frame's rounded region (SkinShapes). Muted secondary text as before.
-        // CI run 18: #252525 on #202020 was too close to see. The card is now 10 levels above the page (#282828 on #1e1e1e).
-        private static readonly Color CardBack = Color.FromArgb(40, 40, 40);
-        private static readonly Color CardPage = Color.FromArgb(30, 30, 30);
+        // The card colour is the skin's Panel colour (44,44,44): OldDarkSkin repaints every Panel to it, so the card keeps it. The page
+        // and the layout panels behind the cards are the skin's Window colour (32,32,32) and are marked as custom (CI run 19).
+        private static readonly Color CardBack = OldDarkSkin.Panel;
         private const int CardRadius = 8;
         private const int CardPadding = 12;
         private static readonly Color CardMuted = Color.FromArgb(160, 160, 160);
@@ -102,7 +102,8 @@ namespace ArisenStudio.Forms.Dashboard
             Padding = new Padding(gap);
 
             // The page colour the cards are measured against (one step darker than CardBack, visual plan D1).
-            BackColor = CardPage;
+            BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(this);
 
             // Favourites: tile groups are rebuilt on every load.
             favouritesHost.Dock = DockStyle.Fill;
@@ -175,7 +176,9 @@ namespace ArisenStudio.Forms.Dashboard
             labelStatsSummary.Font = headerFont;
             labelStatsSummary.ForeColor = OldDarkSkin.Text;
             labelStatsSummary.BackColor = CardBack;
-            statsHost.BackColor = CardBack;
+            // The statistics list is the window colour inside its 44 card (CI run 19), marked so the skin keeps it.
+            statsHost.BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(statsHost);
             TableLayoutPanel statsBody = new TableLayoutPanel();
             statsBody.ColumnCount = 1;
             statsBody.RowCount = 2;
@@ -213,6 +216,8 @@ namespace ArisenStudio.Forms.Dashboard
 
             TableLayoutPanel newsStats = new TableLayoutPanel();
             newsStats.Dock = DockStyle.Fill;
+            newsStats.BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(newsStats);
             newsStats.Margin = Padding.Empty;
             newsStats.ColumnCount = 2;
             newsStats.RowCount = 1;
@@ -222,6 +227,9 @@ namespace ArisenStudio.Forms.Dashboard
 
             TableLayoutPanel root = new TableLayoutPanel();
             root.Dock = DockStyle.Fill;
+            // The layout panel behind the cards is the page colour (Window), marked so the skin keeps it (CI run 19).
+            root.BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(root);
             root.ColumnCount = 2;
             root.RowCount = 3;
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 67F));
@@ -237,6 +245,8 @@ namespace ArisenStudio.Forms.Dashboard
             // group's header, so the header is inside the card even with no data.
             TableLayoutPanel favouriteCards = new TableLayoutPanel();
             favouriteCards.Dock = DockStyle.Fill;
+            favouriteCards.BackColor = OldDarkSkin.Window;
+            OldDarkSkin.MarkCustomColours(favouriteCards);
             favouriteCards.Margin = Padding.Empty;
             favouriteCards.ColumnCount = 1;
             favouriteCards.RowCount = 2;
@@ -580,7 +590,7 @@ namespace ArisenStudio.Forms.Dashboard
                 title.UseMnemonic = false;
                 title.Font = headerFont;
                 title.ForeColor = OldDarkSkin.Text;
-                title.BackColor = CardBack;
+                title.BackColor = OldDarkSkin.Window;
                 title.Margin = new Padding(0, Font.Height / 2, 0, 0);
                 title.Text = group.Title ?? string.Empty;
                 statsHost.Controls.Add(title);
@@ -594,7 +604,7 @@ namespace ArisenStudio.Forms.Dashboard
                     row.UseMnemonic = false;
                     row.Font = Font;
                     row.ForeColor = OldDarkSkin.Text;
-                    row.BackColor = CardBack;
+                    row.BackColor = OldDarkSkin.Window;
                     row.Margin = new Padding(0, 0, 0, 2);
                     row.Text = line.Count.ToString("N0") + " " + line.Label;
                     statsHost.Controls.Add(row);
