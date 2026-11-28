@@ -1022,6 +1022,8 @@ namespace ArisenStudio.Controls
             grid.AlternatingRowsDefaultCellStyle.ForeColor = Text;
 
             grid.CellBorderStyle = DarkGridRules.CellBorder;
+            // No light bevel or separator on the header row (CI run 23: the File Manager header had light column lines).
+            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             if (grid.DefaultCellStyle.Padding == Padding.Empty)
             {
                 grid.DefaultCellStyle.Padding = DarkGridRules.CellPadding();

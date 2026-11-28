@@ -454,6 +454,7 @@
     <Compile Include="Controls\DarkComboBox.cs" />
     <Compile Include="Controls\DarkDatePicker.cs" />
     <Compile Include="Controls\DarkButton.cs" />
+    <Compile Include="Controls\DarkTrackBar.cs" />
     <Compile Include="Services\BootPluginsFile.cs" />
     <Compile Include="Services\Ps3ToolText.cs" />
     <Compile Include="Services\ConsolePaths.cs" />

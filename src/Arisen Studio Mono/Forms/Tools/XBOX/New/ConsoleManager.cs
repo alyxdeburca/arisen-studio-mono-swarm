@@ -48,7 +48,8 @@ namespace ArisenStudio.Forms.Tools.XBOX
         private readonly Button _buttonTrayOpen;
         private readonly Button _buttonTrayClose;
         private readonly Label _labelFan;
-        private readonly TrackBar _trackFan;
+        // CI run 23: the stock TrackBar thumb was cream. DarkTrackBar (Controls, Balthus) is painted entirely by the skin, same members.
+        private readonly DarkTrackBar _trackFan;
         private readonly Label _valueFan;
         private readonly Button _buttonSetFan;
         private readonly DarkGroupBox _groupDiscFan;
@@ -125,7 +126,7 @@ namespace ArisenStudio.Forms.Tools.XBOX
             _labelFan = ToolFormSupport.NewLabel(string.Empty);
             _buttonTrayOpen = ToolFormSupport.NewButton(this, 6);
             _buttonTrayClose = ToolFormSupport.NewButton(this, 6);
-            _trackFan = new TrackBar
+            _trackFan = new DarkTrackBar
             {
                 Minimum = FanSpeedMinimum,
                 Maximum = FanSpeedMaximum,

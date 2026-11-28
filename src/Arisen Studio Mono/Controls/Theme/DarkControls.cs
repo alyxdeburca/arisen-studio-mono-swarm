@@ -49,6 +49,9 @@ namespace ArisenStudio.Controls
             return enabled ? OldDarkSkin.Text : OldDarkSkin.Disabled;
         }
 
+        /// <summary>The 1 px frame of a group box: #505050 (the owner's frame colour for the File Manager groups, CI run 23).</summary>
+        public static readonly Color FrameColour = Color.FromArgb(80, 80, 80);
+
         public static Color GroupBack()
         {
             return OldDarkSkin.Panel;
@@ -212,7 +215,7 @@ namespace ArisenStudio.Controls
             Size captionSize = TextRenderer.MeasureText(Text, Font);
             int top = captionSize.Height / 2;
             Rectangle frame = new Rectangle(0, top, Math.Max(1, ClientSize.Width - 1), Math.Max(1, ClientSize.Height - top - 1));
-            using (Pen border = new Pen(OldDarkSkin.Border))
+            using (Pen border = new Pen(DarkControlPalette.FrameColour))
             {
                 g.DrawRectangle(border, frame);
             }

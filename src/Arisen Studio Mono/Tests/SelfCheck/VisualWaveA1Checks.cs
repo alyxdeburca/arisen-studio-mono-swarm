@@ -28,6 +28,39 @@ namespace ArisenStudio.Tests.SelfCheck
             cases.Add(new SelfCheckCase("VisualA1.Button.DisabledCaptionAndFaces", ButtonDisabledCaptionAndFaces));
             cases.Add(new SelfCheckCase("VisualA1.Font.BoldFamilyNeedsBoldFace", BoldFamilyNeedsBoldFace));
             cases.Add(new SelfCheckCase("VisualA1.Menu.StripColoursArePanel", MenuStripColoursArePanel));
+            cases.Add(new SelfCheckCase("VisualA1.Track.ClampAndRange", TrackClampAndRange));
+            cases.Add(new SelfCheckCase("VisualA1.Track.ThumbAndValueRoundTrip", TrackThumbAndValueRoundTrip));
+            cases.Add(new SelfCheckCase("VisualA1.Group.FrameIs505050", GroupFrameIs505050));
+        }
+
+        private static void TrackClampAndRange()
+        {
+            SelfCheckAssert.Equal(10, DarkTrackGeometry.Clamp(15, 0, 10), "a value above the maximum is the maximum");
+            SelfCheckAssert.Equal(0, DarkTrackGeometry.Clamp(-3, 0, 10), "a value below the minimum is the minimum");
+            SelfCheckAssert.Equal(10, DarkTrackGeometry.Clamp(5, 10, 10), "an empty range gives the minimum");
+        }
+
+        private static void TrackThumbAndValueRoundTrip()
+        {
+            // A track of 100 px starting at x 5: the thumb centre runs from 5 (minimum) to 105 (maximum).
+            SelfCheckAssert.Equal(5, DarkTrackGeometry.ThumbCentre(0, 0, 10, 5, 100), "the minimum puts the thumb at the track start");
+            SelfCheckAssert.Equal(105, DarkTrackGeometry.ThumbCentre(10, 0, 10, 5, 100), "the maximum puts the thumb at the track end");
+            SelfCheckAssert.Equal(55, DarkTrackGeometry.ThumbCentre(5, 0, 10, 5, 100), "the middle value is the middle of the track");
+            SelfCheckAssert.Equal(5, DarkTrackGeometry.ThumbCentre(7, 3, 3, 5, 100), "an empty range keeps the thumb at the start");
+            SelfCheckAssert.Equal(0, DarkTrackGeometry.ValueAt(5, 0, 10, 5, 100), "the track start is the minimum");
+            SelfCheckAssert.Equal(10, DarkTrackGeometry.ValueAt(105, 0, 10, 5, 100), "the track end is the maximum");
+            SelfCheckAssert.Equal(0, DarkTrackGeometry.ValueAt(-50, 0, 10, 5, 100), "a pixel left of the track is the minimum");
+            SelfCheckAssert.Equal(10, DarkTrackGeometry.ValueAt(500, 0, 10, 5, 100), "a pixel right of the track is the maximum");
+            for (int v = 0; v <= 10; v++)
+            {
+                int x = DarkTrackGeometry.ThumbCentre(v, 0, 10, 5, 100);
+                SelfCheckAssert.Equal(v, DarkTrackGeometry.ValueAt(x, 0, 10, 5, 100), "a value survives the pixel round trip");
+            }
+        }
+
+        private static void GroupFrameIs505050()
+        {
+            SelfCheckAssert.Equal(Color.FromArgb(80, 80, 80).ToArgb(), DarkControlPalette.FrameColour.ToArgb(), "the group frame is #505050");
         }
 
         private static void BoldFamilyNeedsBoldFace()
