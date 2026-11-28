@@ -221,6 +221,13 @@ namespace ArisenStudio.Shell
                     return CaptureTabs(shell, key, target, tabs, resolved);
                 }
 
+                // Font facts for the CI log (bold headings were regular in runs 40 and 41): the family choice and each label's font.
+                foreach (string line in ArisenStudio.Controls.AppFonts.DiagnosticLines())
+                {
+                    Console.WriteLine(line);
+                }
+                ArisenStudio.Controls.AppFonts.DescribeLabels(page, line => Console.WriteLine(line));
+
                 string problem = SaveShell(shell, Path.Combine(target, key + ".png"));
                 if (problem != null)
                 {

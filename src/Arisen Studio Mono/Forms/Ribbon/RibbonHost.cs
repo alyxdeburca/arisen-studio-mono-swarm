@@ -135,7 +135,7 @@ namespace ArisenStudio.Shell
                 ToolStrip strip = child as ToolStrip;
                 if (strip != null)
                 {
-                    Console.WriteLine("PAGE-CAPTURE ribbon strip " + path + " renderer=" + (strip.Renderer == null ? "null" : strip.Renderer.GetType().Name) + " size=" + strip.Size);
+                    Console.WriteLine("PAGE-CAPTURE ribbon strip " + path + " renderer=" + (strip.Renderer == null ? "null" : strip.Renderer.GetType().Name) + " size=" + strip.Size + " grip=" + strip.GripStyle + " renderMode=" + strip.RenderMode + " padding=" + strip.Padding + " dock=" + strip.Dock);
                 }
                 Panel panel = child as Panel;
                 if (panel != null)
@@ -300,13 +300,47 @@ namespace ArisenStudio.Shell
             return cell;
         }
 
-        // A professional renderer with no strip border and no button outline (Windows: flat ribbon buttons). A button shows a
-        // fill only while it is pressed, selected or checked, so the outline the stock renderer draws (#b1b1b1 and #2c2c2c in
-        // the CI captures) is gone. Shared with the status strip (ShellForm).
-        internal sealed class BorderlessRenderer : ToolStripProfessionalRenderer
+        // A plain renderer (the base ToolStripRenderer, not the professional one) with no strip border and no button outline
+        // (Windows: flat ribbon buttons). CI run 41 showed every strip's border empty and still a box the size of each strip, so
+        // the professional base class was the suspect: this class paints only the background, the active button fill, the
+        // item text and the item image, and nothing else. Shared with the status strip (ShellForm).
+        internal sealed class BorderlessRenderer : ToolStripRenderer
         {
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
             {
+            }
+
+            protected override void OnRenderButtonBorder(ToolStripItemRenderEventArgs e)
+            {
+            }
+
+            protected override void OnRenderItemBackground(ToolStripItemRenderEventArgs e)
+            {
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                if (string.IsNullOrEmpty(e.Text))
+                {
+                    return;
+                }
+                TextRenderer.DrawText(e.Graphics, e.Text, e.TextFont, e.TextRectangle, e.TextColor, e.TextFormat);
+            }
+
+            protected override void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)
+            {
+                if (e.Image == null)
+                {
+                    return;
+                }
+                if (e.Item.Enabled)
+                {
+                    e.Graphics.DrawImage(e.Image, e.ImageRectangle);
+                }
+                else
+                {
+                    ControlPaint.DrawImageDisabled(e.Graphics, e.Image, e.ImageRectangle.X, e.ImageRectangle.Y, e.Item.BackColor);
+                }
             }
 
             // Fills the strip (and its item margins) with the strip's own BackColor. The stock renderer paints its light

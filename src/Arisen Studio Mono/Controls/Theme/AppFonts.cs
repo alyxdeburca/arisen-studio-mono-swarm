@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Text;
+using System.Windows.Forms;
 
 namespace ArisenStudio.Controls
 {
@@ -37,7 +38,7 @@ namespace ArisenStudio.Controls
                 {
                     if (_family == null)
                     {
-                        _family = ChooseBoldFamily(Chain, InstalledFamily, HasBoldFace);
+                        _family = ChooseBoldFamily(Chain, FamilyExists, HasBoldFace);
                     }
                     return _family;
                 }
@@ -93,15 +94,12 @@ namespace ArisenStudio.Controls
         {
             try
             {
-                using (InstalledFontCollection fonts = new InstalledFontCollection())
+                // Asked of GDI+ by name (not through InstalledFontCollection, which may list nothing on Mono): the family must resolve
+                // to the same name and have both faces.
+                using (FontFamily family = new FontFamily(name))
                 {
-                    foreach (FontFamily family in fonts.Families)
-                    {
-                        if (string.Equals(family.Name, name, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return family.IsStyleAvailable(FontStyle.Regular) && family.IsStyleAvailable(FontStyle.Bold);
-                        }
-                    }
+                    return string.Equals(family.Name, name, StringComparison.OrdinalIgnoreCase)
+                        && family.IsStyleAvailable(FontStyle.Regular) && family.IsStyleAvailable(FontStyle.Bold);
                 }
             }
             catch (Exception)
@@ -180,6 +178,90 @@ namespace ArisenStudio.Controls
                     BoldFaces[name] = known;
                 }
                 return known;
+            }
+        }
+
+        /// <summary>True when the name is installed: listed by InstalledFontCollection, or resolved by GDI+ to the same name. Never throws.</summary>
+        public static bool FamilyExists(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+
+            if (InstalledFamily(name))
+            {
+                return true;
+            }
+
+            try
+            {
+                using (FontFamily family = new FontFamily(name))
+                {
+                    return string.Equals(family.Name, name, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Facts for the CI log (CI run 41: bold headings still regular). One line per fact, printed by PageCaptureRunner and Attach. Never throws.
+        /// </summary>
+        public static string[] DiagnosticLines()
+        {
+            try
+            {
+                string systemName = SystemFonts.MessageBoxFont.FontFamily.Name;
+                int installed = 0;
+                using (InstalledFontCollection fonts = new InstalledFontCollection())
+                {
+                    installed = fonts.Families.Length;
+                }
+
+                return new string[]
+                {
+                    "FONT-DIAG Family=" + Family + " InstalledListed=" + installed,
+                    "FONT-DIAG MessageBoxFont family=" + systemName + " style=" + SystemFonts.MessageBoxFont.Style + " bold-face=" + BoldFaceAvailable(systemName),
+                    "FONT-DIAG BoldFace Family=" + BoldFaceAvailable(Family) + " DejaVuSans=" + BoldFaceAvailable("DejaVu Sans")
+                        + " OpenSans=" + BoldFaceAvailable("Open Sans") + " NotoSans=" + BoldFaceAvailable("Noto Sans"),
+                    "FONT-DIAG Bold(MessageBoxFont) family=" + Bold(SystemFonts.MessageBoxFont).FontFamily.Name + " style=" + Bold(SystemFonts.MessageBoxFont).Style
+                };
+            }
+            catch (Exception ex)
+            {
+                return new string[] { "FONT-DIAG failed: " + ex.GetType().Name + ": " + ex.Message };
+            }
+        }
+
+        /// <summary>One line per label under the root: its text, font family, style and size (for the capture log). Never throws.</summary>
+        public static void DescribeLabels(Control root, System.Action<string> write)
+        {
+            if (root == null || write == null)
+            {
+                return;
+            }
+
+            try
+            {
+                foreach (Control child in root.Controls)
+                {
+                    Label label = child as Label;
+                    if (label != null)
+                    {
+                        string text = label.Text ?? string.Empty;
+                        if (text.Length > 30) text = text.Substring(0, 30);
+                        write("FONT-LABEL text=\"" + text + "\" family=" + label.Font.FontFamily.Name + " style=" + label.Font.Style
+                            + " size=" + label.Font.SizeInPoints.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+                    }
+                    DescribeLabels(child, write);
+                }
+            }
+            catch (Exception)
+            {
+                // Diagnostics must never break a capture.
             }
         }
 
