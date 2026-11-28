@@ -27,11 +27,12 @@ namespace ArisenStudio.Forms.Pages
 
         private readonly ActionStrip strip = new ActionStrip();
         private readonly ListGrid grid = new ListGrid();
-        private readonly ComboBox comboPlatform = new ComboBox();
-        private readonly ComboBox comboCategory = new ComboBox();
-        private readonly ComboBox comboModType = new ComboBox();
-        private readonly ComboBox comboRegion = new ComboBox();
-        private readonly ComboBox comboVersion = new ComboBox();
+        // L3: the filter drop-downs are the dark owner-drawn DarkComboBox (Controls/DarkComboBox.cs), one for one.
+        private readonly ComboBox comboPlatform = new DarkComboBox();
+        private readonly ComboBox comboCategory = new DarkComboBox();
+        private readonly ComboBox comboModType = new DarkComboBox();
+        private readonly ComboBox comboRegion = new DarkComboBox();
+        private readonly ComboBox comboVersion = new DarkComboBox();
         private readonly TextBox textName = new TextBox();
         private readonly DarkCheckBox checkTotalFiles = new DarkCheckBox();
         private readonly Button buttonFilesMode = new Button();

@@ -27,7 +27,9 @@ namespace ArisenStudio.Forms.Dashboard
 
         // Card look (visual plan D1, CI run 16): a filled rounded card #252525, one step lighter than the page (#202020), with no
         // grey outline. The corners come from the frame's rounded region (SkinShapes). Muted secondary text as before.
-        private static readonly Color CardBack = Color.FromArgb(37, 37, 37);
+        // CI run 18: #252525 on #202020 was too close to see. The card is now 10 levels above the page (#282828 on #1e1e1e).
+        private static readonly Color CardBack = Color.FromArgb(40, 40, 40);
+        private static readonly Color CardPage = Color.FromArgb(30, 30, 30);
         private const int CardRadius = 8;
         private const int CardPadding = 12;
         private static readonly Color CardMuted = Color.FromArgb(160, 160, 160);
@@ -100,7 +102,7 @@ namespace ArisenStudio.Forms.Dashboard
             Padding = new Padding(gap);
 
             // The page colour the cards are measured against (one step darker than CardBack, visual plan D1).
-            BackColor = OldDarkSkin.Window;
+            BackColor = CardPage;
 
             // Favourites: tile groups are rebuilt on every load.
             favouritesHost.Dock = DockStyle.Fill;
@@ -157,7 +159,8 @@ namespace ArisenStudio.Forms.Dashboard
             // Plain text lines, one group after another, as the Windows statistics card (windows-readme-dashboard.png): no nested
             // boxes and no scroll bar (CI run 7 showed a light native bar and a boxed sub-list). The card has room for the three groups.
             statsHost.Dock = DockStyle.Fill;
-            statsHost.AutoScroll = false;
+            // CI run 18: the platform lists were taller than the card and the last line was cut. The list scrolls inside the card.
+            statsHost.AutoScroll = true;
             // D5 (visual plan, CI run 16): no frame or rule around the list (the summary-to-list rule was the host's own border).
             statsHost.BorderStyle = BorderStyle.None;
             statsHost.Padding = Padding.Empty;

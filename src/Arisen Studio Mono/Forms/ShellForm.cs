@@ -50,6 +50,8 @@ namespace ArisenStudio.Shell
             MinimumSize = WindowSizeDefaults.FitMinimumSize(WindowSizeDefaults.OldMinimumSize, work);
             ClientSize = WindowSizeDefaults.FitClientSize(WindowSizeDefaults.OldClientSize, work, chrome);
             StartPosition = FormStartPosition.CenterScreen;
+            // The area behind the status strip: the window colour, not the stock control colour (CI run 18).
+            BackColor = OldDarkSkin.Window;
 
             _nav = new NavListPanel { Dock = DockStyle.Fill };
             _pages = new PageHost { Dock = DockStyle.Fill };
@@ -75,7 +77,9 @@ namespace ArisenStudio.Shell
                 Renderer = new RibbonHost.BorderlessRenderer(),
                 BackColor = ArisenStudio.Controls.OldDarkSkin.Window
             };
-            ToolStripStatusLabel headerStatus = new ToolStripStatusLabel("Status:") { Name = "StatusLabelHeaderStatus", Margin = new Padding(10, 0, 0, 0) };
+            // The 10 px before the first text is the label's own padding, not its margin: the margin area was painted in the stock
+            // light colour (CI run 16 and 18: the cream block at the bottom-left of the status bar).
+            ToolStripStatusLabel headerStatus = new ToolStripStatusLabel("Status:") { Name = "StatusLabelHeaderStatus", Margin = Padding.Empty, Padding = new Padding(10, 0, 0, 0) };
             // "Idling..." is the old app's idle text (STATUS_IDLING in en_US); "Status" was only the designer default.
             _statusText = new ToolStripStatusLabel("Idling...") { Name = "StatusLabelStatus", Spring = true, TextAlign = ContentAlignment.MiddleLeft };
             _connectionText = new ToolStripStatusLabel("Not Connected") { Name = "StatusLabelHeaderIsConnected" };
@@ -136,6 +140,16 @@ namespace ArisenStudio.Shell
 
             // Dark skin of the old app (Controls/Theme/OldDarkSkin.cs). Themes the shell now and every later dialog through the idle loop. Set OldDarkSkin.Enabled = false to revert.
             OldDarkSkin.Attach(this);
+
+            // Attach has just themed this form's strips, and the skin gives every ToolStrip its own dark renderer, which draws the
+            // light border lines along the status bar. The status strip gets the borderless renderer again, painted in its own
+            // BackColor, and its items are transparent so the strip colour shows through (CI run 18: cream block, light top and
+            // bottom lines). Attach themes a form once, so this stays.
+            _status.Renderer = new RibbonHost.BorderlessRenderer();
+            foreach (ToolStripItem item in _status.Items)
+            {
+                item.BackColor = Color.Transparent;
+            }
         }
 
         /// <summary>

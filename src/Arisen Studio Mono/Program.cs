@@ -319,6 +319,7 @@ namespace ArisenStudio
             // All forms are closed: release the cached page icons and the application icon (Forms/Pages/PageIcons.cs).
             ArisenStudio.Forms.Pages.PageIcons.DisposeAll();
             ArisenStudio.Forms.Pages.AppIcons.Release();
+            ArisenStudio.Shell.NavIcons.DisposeAll();
 
             if (_smoke) { Console.WriteLine(_exitCode == 0 ? "EXIT-OK" : "EXIT-FAIL"); }
             return _exitCode;

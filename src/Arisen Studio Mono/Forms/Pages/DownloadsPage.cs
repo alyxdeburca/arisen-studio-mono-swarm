@@ -220,7 +220,8 @@ namespace ArisenStudio.Forms.Pages
 
         private static ComboBox NewFilterCombo()
         {
-            ComboBox combo = new ComboBox();
+            // L3: the dark owner-drawn combo (Controls/DarkComboBox.cs), as the library filters.
+            ComboBox combo = new DarkComboBox();
             combo.DropDownStyle = ComboBoxStyle.DropDownList;
             return combo;
         }

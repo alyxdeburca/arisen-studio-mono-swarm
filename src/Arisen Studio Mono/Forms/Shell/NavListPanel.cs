@@ -20,8 +20,8 @@ namespace ArisenStudio.Shell
     }
 
     /// <summary>
-    /// Left navigation: three groups and the page leaves, in a stock TreeView. This is the design's fallback for the old
-    /// accordion (MW1-081 to MW1-094). Leaves are text only; icons are not ported.
+    /// Left navigation: two groups and the page leaves, in a stock TreeView with owner-drawn rows. This is the design's fallback for the old
+    /// accordion (MW1-081 to MW1-094). Leaves show a 16 px icon from NavIcons where one exists (Wave B N2).
     /// Groups can be selected but raise nothing; leaves raise LeafSelected. The tree is rebuilt from the entry list on every change.
     /// SetLeafVisible is the platform-visibility hook (MW1-021). SetLeafCaption and SetGroupCaption are the language hook (MW2-029).
     /// UI thread only.
@@ -43,6 +43,15 @@ namespace ArisenStudio.Shell
         private readonly TreeView _tree;
         private bool _suppress;
         private readonly Font _groupFont;
+
+        // Nav row metrics (Windows sidebar): the icon slot is 16 px at x 12, captions start at x 34 (with or without an icon),
+        // and the selected leaf is a rounded fill inset 6 px from each side, radius 6, #333333.
+        private const int NavIconLeft = 12;
+        private const int NavIconSize = 16;
+        private const int NavTextLeft = 34;
+        private const int NavRowInset = 6;
+        private const int NavSelectedRadius = 6;
+        private static readonly Color NavSelectedFill = Color.FromArgb(51, 51, 51);
 
         public NavListPanel()
         {
@@ -71,7 +80,8 @@ namespace ArisenStudio.Shell
             _tree.BeforeSelect += TreeBeforeSelect;
             _tree.NodeMouseClick += TreeNodeMouseClick;
             _tree.AfterSelect += TreeAfterSelect;
-            _tree.Paint += TreePaintSeparators;
+            // The rules under Dashboard and Settings (TreePaintSeparators) are no longer subscribed: Wave B N2 asks for no rules
+            // under the headers or the selected row. The method stays in the file (no deletes).
             _tree.DrawNode += TreeDrawNode;
             Controls.Add(_tree);
         }
@@ -333,23 +343,53 @@ namespace ArisenStudio.Shell
         {
             bool skin = ArisenStudio.Controls.OldDarkSkin.Enabled;
             bool selected = (e.State & TreeNodeStates.Selected) != 0;
-            Color back = selected
-                ? (skin ? ArisenStudio.Controls.OldDarkSkin.Selection : SystemColors.Highlight)
-                : (skin ? ArisenStudio.Controls.OldDarkSkin.Panel : _tree.BackColor);
+            bool leaf = e.Node.Tag is string;
+            Color back = skin ? ArisenStudio.Controls.OldDarkSkin.Panel : _tree.BackColor;
             Color fore = selected
                 ? (skin ? ArisenStudio.Controls.OldDarkSkin.Text : SystemColors.HighlightText)
-                : (skin ? ArisenStudio.Controls.OldDarkSkin.Text : _tree.ForeColor);
+                : (skin && !leaf ? ArisenStudio.Controls.OldDarkSkin.TextMuted : (skin ? ArisenStudio.Controls.OldDarkSkin.Text : _tree.ForeColor));
 
-            Rectangle row = new Rectangle(0, e.Bounds.Top, _tree.ClientSize.Width, e.Bounds.Height);
+            int width = _tree.ClientSize.Width;
+            Rectangle row = new Rectangle(0, e.Bounds.Top, width, e.Bounds.Height);
             using (SolidBrush brush = new SolidBrush(back))
             {
                 e.Graphics.FillRectangle(brush, row);
             }
 
+            // The selected leaf is a rounded inset fill, with no rule under it. Without the skin, the system highlight fills the row.
+            if (selected && leaf)
+            {
+                if (skin)
+                {
+                    Rectangle pill = new Rectangle(NavRowInset, e.Bounds.Top + 2, Math.Max(0, width - 2 * NavRowInset), Math.Max(0, e.Bounds.Height - 4));
+                    SkinShapes.Fill(e.Graphics, pill, NavSelectedRadius, NavSelectedFill);
+                }
+                else
+                {
+                    using (SolidBrush brush = new SolidBrush(SystemColors.Highlight))
+                    {
+                        e.Graphics.FillRectangle(brush, row);
+                    }
+                }
+            }
+
+            // A leaf has its icon at the left (none for a key without one, from NavIcons); its caption starts after the icon slot
+            // either way, so the captions line up. Group headers keep the tree's indent.
+            int textLeft = e.Bounds.Left;
+            if (leaf)
+            {
+                Image icon = NavIcons.Load(e.Node.Tag as string);
+                if (icon != null)
+                {
+                    e.Graphics.DrawImage(icon, new Rectangle(NavIconLeft, e.Bounds.Top + (e.Bounds.Height - NavIconSize) / 2, NavIconSize, NavIconSize));
+                }
+                textLeft = NavTextLeft;
+            }
+
             // The text runs from its indent to the right edge of the row. The node bounds are only as wide as the caption, so a
             // narrow rectangle wrapped "Installed Files" and clipped "Dashboard" (CI run 16). One line, ellipsis if it is still too long.
             Font font = e.Node.NodeFont ?? _tree.Font;
-            Rectangle textRect = new Rectangle(e.Bounds.Left, e.Bounds.Top, Math.Max(0, _tree.ClientSize.Width - e.Bounds.Left - 4), e.Bounds.Height);
+            Rectangle textRect = new Rectangle(textLeft, e.Bounds.Top, Math.Max(0, width - textLeft - 4), e.Bounds.Height);
             TextRenderer.DrawText(e.Graphics, e.Node.Text, font, textRect, fore, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
         }
 

@@ -135,7 +135,28 @@ namespace ArisenStudio.Forms.Pages
             grid.DragOver += Grid_DragOver;
             grid.DragDrop += Grid_DragDrop;
 
+            // CI run 18: the grid's own scroll bars are hidden but still painted at 0,0 (80x16 and 16x80) in the screen copy. Park every
+            // hidden scroll bar off-screen on creation and whenever the grid lays out, changes visibility or scrolls. A shown bar is
+            // left where the grid laid it out.
+            grid.HandleCreated += delegate { ParkHiddenScrollBars(); };
+            grid.Layout += delegate { ParkHiddenScrollBars(); };
+            grid.VisibleChanged += delegate { ParkHiddenScrollBars(); };
+            grid.Scroll += delegate { ParkHiddenScrollBars(); };
+            ParkHiddenScrollBars();
+
             Controls.Add(grid);
+        }
+
+        private void ParkHiddenScrollBars()
+        {
+            foreach (Control child in grid.Controls)
+            {
+                ScrollBar bar = child as ScrollBar;
+                if (bar != null && !bar.Visible && (bar.Left != -2000 || bar.Top != -2000))
+                {
+                    bar.SetBounds(-2000, -2000, 1, 1);
+                }
+            }
         }
 
         /// <summary>The bound table. Setting it rebinds, re-applies hidden columns and widths, and raises SelectionChanged.</summary>

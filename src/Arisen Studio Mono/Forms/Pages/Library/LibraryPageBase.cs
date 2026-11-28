@@ -230,6 +230,9 @@ namespace ArisenStudio.Forms.Pages.Library
             // L1: rounded #252525 strip, no outline. The window colour behind the corners, the strip inset by the radius.
             strip.Dock = DockStyle.Fill;
             strip.BackColor = ToolbarFillColour;
+            // L1 (CI run 18): the stock renderer draws a light 1 px edge on the strip's right and bottom. This page's strip uses the
+            // renderer without the border; ActionStrip itself is not changed (Rivera's file).
+            strip.Renderer = new NoOutlineToolStripRenderer();
             toolbarFill.Dock = DockStyle.Fill;
             toolbarFill.BackColor = OldDarkSkin.Window;
             toolbarFill.Padding = new Padding(ToolbarRadius);
@@ -481,6 +484,14 @@ namespace ArisenStudio.Forms.Pages.Library
         // Top of the editor row under the caption row (the caption row is 18 px at the top of the filter strip).
         private const int FilterEditorTop = 20;
 
+        // The toolbar renderer: the professional renderer without the strip's outline.
+        private sealed class NoOutlineToolStripRenderer : ToolStripProfessionalRenderer
+        {
+            protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+            {
+            }
+        }
+
         // L1: paints the rounded toolbar strip, a filled rounded rectangle in ToolbarFillColour on the window colour. No outline.
         private static void PaintRoundedToolbar(object sender, PaintEventArgs e)
         {
@@ -581,7 +592,8 @@ namespace ArisenStudio.Forms.Pages.Library
                     LibraryFilterDef def = layout.Filters[i];
                     FilterBox box = new FilterBox();
                     box.Def = def;
-                    box.Combo = new ComboBox();
+                    // L3: the dark owner-drawn combo (Controls/DarkComboBox.cs), one for one with the stock ComboBox it replaces.
+                    box.Combo = new DarkComboBox();
                     box.Combo.DropDownStyle = ComboBoxStyle.DropDownList;
                     box.Combo.SelectedIndexChanged += Filter_Changed;
                     box.Caption = new Label();
