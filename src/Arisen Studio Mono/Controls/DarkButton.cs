@@ -63,6 +63,19 @@ namespace ArisenStudio.Controls
             ForeColor = OldDarkSkin.Text;
         }
 
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            Size size = base.GetPreferredSize(proposedSize);
+            if (Image != null)
+            {
+                // The base measure ignores the icon that OnPaint draws before the caption (CI run 37: the last footer button was cut).
+                size.Width += Image.Width + 14;
+                size.Height = Math.Max(size.Height, Image.Height + 8);
+            }
+
+            return size;
+        }
+
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
