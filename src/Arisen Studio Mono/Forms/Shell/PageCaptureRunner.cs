@@ -214,6 +214,8 @@ namespace ArisenStudio.Shell
             }
             catch (Exception ex)
             {
+                // The stack trace is printed on its own lines first (CI triage: a GDI+ InvalidParameter has no other clue).
+                Console.WriteLine("PAGE-CAPTURE-STACK " + key + " " + ex.ToString().Replace("\r", string.Empty).Replace("\n", " || "));
                 return Fail(key, ex.GetType().Name + ": " + ex.Message);
             }
         }

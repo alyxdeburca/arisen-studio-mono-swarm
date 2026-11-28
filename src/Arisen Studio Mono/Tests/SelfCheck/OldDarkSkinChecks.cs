@@ -70,7 +70,9 @@ namespace ArisenStudio.Tests.SelfCheck
                 OldDarkSkin.Apply(tree);
                 OldDarkSkin.Apply(list);
 
-                SelfCheckAssert.True(tree.ItemHeight >= tree.Font.Height + OldDarkSkin.RowPadding, "tree rows are taller than the font plus the row padding");
+                SelfCheckAssert.True(tree.ItemHeight >= tree.Font.Height + OldDarkSkin.RowPadding,
+                    "tree rows are taller than the font plus the row padding (ItemHeight=" + tree.ItemHeight + ", Font.Height=" + tree.Font.Height
+                    + ", RowPadding=" + OldDarkSkin.RowPadding + ", Font=" + tree.Font.Name + " " + tree.Font.SizeInPoints + "pt)");
                 SelfCheckAssert.NotNull(list.SmallImageList, "a list gets the row spacer image list");
                 SelfCheckAssert.True(list.SmallImageList.ImageSize.Height >= list.Font.Height + OldDarkSkin.RowPadding, "list rows are as tall as the spacer");
                 SelfCheckAssert.Equal(BorderStyle.FixedSingle, list.BorderStyle, "a list has a single border");

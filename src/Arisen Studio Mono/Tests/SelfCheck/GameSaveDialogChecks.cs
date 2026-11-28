@@ -99,7 +99,8 @@ namespace ArisenStudio.Tests.SelfCheck
             foreach (Control control in parent.Controls)
             {
                 Button button = control as Button;
-                if (button != null && button.Text == text)
+                // The toggle is an icon-only button (empty Text when its icon is embedded): the caption is its AccessibleName.
+                if (button != null && (button.Text == text || button.AccessibleName == text))
                 {
                     return button;
                 }

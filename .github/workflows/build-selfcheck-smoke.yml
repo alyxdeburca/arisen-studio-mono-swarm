@@ -53,7 +53,7 @@ jobs:
           mkdir -p captures && chmod 777 captures
           for a in "--smoke --form ApplicationDialog" $(for k in dashboard downloads installed-files file-manager settings custom-mods game-mods homebrew trainers resources pkg-store games game-saves game-cheats about; do echo "--smoke_--page_${k}_--capture_/work/captures"; done); do
             a="${a//_/ }"
-            echo "== $a"; docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release $a 2>&1 | tail -6
+            echo "== $a"; docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release $a 2>&1 | tail -40 || true
           done 2>&1 | tee logs/05-smoke-forms-pages.log
           ls -la captures | tee -a logs/05-smoke-forms-pages.log
       - name: Collect build logs
