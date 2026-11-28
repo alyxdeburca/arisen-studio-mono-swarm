@@ -110,19 +110,23 @@ namespace ArisenStudio.Shell
             bool ps3 = platform == Platform.PS3;
             bool xbox = platform == Platform.XBOX360;
 
+            // No profile (platform null): the Tools groups stay visible but disabled, as the old app showed them (visual order,
+            // CI run 12). The Xbox scan command is still only for an Xbox profile.
+            bool noProfile = platform == null;
+
             return new RibbonConsoleState(
                 scanXboxVisible: xbox,
-                psToolsVisible: ps3,
+                psToolsVisible: ps3 || noProfile,
                 psToolsEnabled: connected && ps3,
                 bootPluginsEnabled: connected && webManInstalled && ps3,
-                webManVisible: ps3,
+                webManVisible: ps3 || noProfile,
                 webManEnabled: connected && ps3,
-                xboxToolsVisible: xbox,
+                xboxToolsVisible: xbox || noProfile,
                 xboxToolsEnabled: connected && xbox,
                 gameSaveResignerEnabled: xbox,
-                xbdmVisible: xbox,
+                xbdmVisible: xbox || noProfile,
                 xbdmEnabled: connected && xbox,
-                moddingMenuVisible: ps3 || xbox);
+                moddingMenuVisible: ps3 || xbox || noProfile);
         }
     }
 }

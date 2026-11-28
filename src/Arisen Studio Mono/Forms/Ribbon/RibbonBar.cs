@@ -151,6 +151,21 @@ namespace ArisenStudio.Shell
             _ = AddButton(RibbonCommandIds.HeaderDonate, "Support With a Donation", ActionAlign.Right);
             ToolStripButton update = AddButton(RibbonCommandIds.HeaderUpdate, "New Update Available", ActionAlign.Right);
             update.Visible = false;
+
+            // Build-log check for the icons (CI reads stdout): how many ribbon buttons got an image, and which ids did not.
+            int withIcon = 0;
+            foreach (KeyValuePair<string, ToolStripItem> entry in _items)
+            {
+                if (entry.Value.Image != null)
+                {
+                    withIcon++;
+                }
+                else
+                {
+                    Console.WriteLine("RIBBON-NO-ICON " + entry.Key);
+                }
+            }
+            Console.WriteLine("RIBBON-ICONS set=" + withIcon + " total=" + _items.Count);
         }
 
         /// <summary>
@@ -177,7 +192,7 @@ namespace ArisenStudio.Shell
             {
                 return false;
             }
-            item.Text = caption == null ? string.Empty : caption;
+            item.Text = WrapCaption(caption);
             return true;
         }
 
@@ -306,6 +321,28 @@ namespace ArisenStudio.Shell
             }
         }
 
+        // Splits a caption of more than 10 characters onto two lines at the space nearest the middle ("Connect" / "Console"), so
+        // the buttons are narrower and the groups fit one row (Windows: the caption sits under the icon in two lines).
+        private static string WrapCaption(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= 10)
+            {
+                return text;
+            }
+
+            int middle = text.Length / 2;
+            int best = -1;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] == ' ' && (best < 0 || Math.Abs(i - middle) < Math.Abs(best - middle)))
+                {
+                    best = i;
+                }
+            }
+
+            return best < 0 ? text : text.Substring(0, best) + "\n" + text.Substring(best + 1);
+        }
+
         private ToolStripButton AddButton(string id, string text, ActionAlign align)
         {
             // Ribbon look (Windows: integration/visual-guide/windows-readme-dashboard.png): a large icon over the caption.
@@ -314,12 +351,14 @@ namespace ArisenStudio.Shell
             ToolStripButton button = new ToolStripButton
             {
                 Name = id,
-                Text = text,
+                Text = WrapCaption(text),
                 Image = RibbonIcons.Get(id),
                 Alignment = align == ActionAlign.Left ? ToolStripItemAlignment.Left : ToolStripItemAlignment.Right
             };
             button.DisplayStyle = button.Image != null ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Text;
             button.TextImageRelation = TextImageRelation.ImageAboveText;
+            // The 32 px icon is drawn at its own size above the caption (no scaling to the strip's size).
+            button.ImageScaling = ToolStripItemImageScaling.None;
             button.Click += OnItemClick;
             ToolStrip target = align == ActionAlign.Right ? _strip : (_group ?? _strip);
             _ = target.Items.Add(button);

@@ -19,7 +19,7 @@ namespace ArisenStudio.Tests.SelfCheck
             cases.Add(new SelfCheckCase("RibbonTools.Ps3ConnectedNoWebMan.BootPluginsDisabled", Ps3ConnectedNoWebMan));
             cases.Add(new SelfCheckCase("RibbonTools.Ps3ConnectedWebMan.BootPluginsEnabled", Ps3ConnectedWebMan));
             cases.Add(new SelfCheckCase("RibbonTools.XboxConnected.ToolsEnabled", XboxConnected));
-            cases.Add(new SelfCheckCase("RibbonTools.NoConsole.ModdingGroupHidden", NoConsoleHidden));
+            cases.Add(new SelfCheckCase("RibbonTools.NoConsole.ModdingGroupShownDisabled", NoConsoleHidden));
             cases.Add(new SelfCheckCase("RibbonTools.XboxOffline.ResignerStillEnabled", XboxOfflineResigner));
         }
 
@@ -61,10 +61,12 @@ namespace ArisenStudio.Tests.SelfCheck
 
         private static void NoConsoleHidden()
         {
+            // Visual order (CI run 12): with no profile the Tools groups are shown, all disabled.
             RibbonConsoleState s = RibbonConsoleStateTable.For(null, false, false);
-            SelfCheckAssert.True(!s.ModdingMenuVisible, "the Modding group is hidden with no console profile");
-            SelfCheckAssert.True(!s.WebManVisible, "the webMAN group is hidden with no PS3");
-            SelfCheckAssert.True(!s.XbdmVisible, "the XBDM group is hidden with no Xbox 360");
+            SelfCheckAssert.True(s.ModdingMenuVisible, "the Modding group is shown with no console profile");
+            SelfCheckAssert.True(s.WebManVisible, "the webMAN group is shown with no profile (disabled)");
+            SelfCheckAssert.True(s.XbdmVisible, "the XBDM group is shown with no profile (disabled)");
+            SelfCheckAssert.True(!s.WebManEnabled && !s.XboxToolsEnabled && !s.XbdmEnabled && !s.PsToolsEnabled, "every console tool is disabled with no profile");
         }
 
         // The Game Save Resigner works offline (old rule kept in RibbonBar.ApplyConsoleState).
