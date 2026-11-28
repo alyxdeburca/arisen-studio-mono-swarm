@@ -1,0 +1,8 @@
+bin/
+obj/
+.nuget/
+log-*/
+logs/
+out/
+*.pfx
+*.pem

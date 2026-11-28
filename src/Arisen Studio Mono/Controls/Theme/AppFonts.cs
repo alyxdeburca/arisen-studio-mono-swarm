@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Text;
+
+namespace ArisenStudio.Controls
+{
+    /// <summary>
+    /// The one place that picks the UI font family on Linux. The Windows app uses Segoe UI at 9.25 pt (MainWindow.Designer.cs),
+    /// and Segoe UI does not exist on Linux, so the first installed name of <see cref="Chain"/> is used. The skin
+    /// (OldDarkSkin.ReadableFont and BoldReadable) maps every Segoe UI font to <see cref="Family"/> and keeps the point size.
+    /// The choice itself is pure: <see cref="ChooseFamily"/> takes the existence test as a parameter (AppFontChecks).
+    /// </summary>
+    public static class AppFonts
+    {
+        /// <summary>The Windows face the old designers name. Never used directly on Linux.</summary>
+        public const string WindowsFace = "Segoe UI";
+
+        /// <summary>The generic sans face, the last fallback. Mono maps it through fontconfig.</summary>
+        public const string GenericFace = "Sans";
+
+        /// <summary>The Windows control text size in points (the old app's Segoe UI 9.25 pt). The skin never goes below it.</summary>
+        public const float WindowsPointSize = 9.25F;
+
+        /// <summary>The fallback order. The first name that is installed wins; the generic face is used when none is.</summary>
+        public static readonly string[] Chain = { "Segoe UI", "Noto Sans", "Open Sans", "DejaVu Sans", "Liberation Sans", "Sans" };
+
+        private static readonly object Gate = new object();
+        private static string _family;
+
+        /// <summary>The family the Linux build uses for UI text. Chosen once, from the installed families.</summary>
+        public static string Family
+        {
+            get
+            {
+                lock (Gate)
+                {
+                    if (_family == null)
+                    {
+                        _family = ChooseFamily(Chain, InstalledFamily);
+                    }
+                    return _family;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The first name of the chain for which <paramref name="exists"/> is true, in the chain's own spelling. The generic
+        /// face when none exists or when the test or the chain is missing. Names are compared without case.
+        /// </summary>
+        public static string ChooseFamily(IEnumerable<string> chain, Func<string, bool> exists)
+        {
+            if (chain == null || exists == null)
+            {
+                return GenericFace;
+            }
+
+            foreach (string name in chain)
+            {
+                if (!string.IsNullOrEmpty(name) && exists(name))
+                {
+                    return name;
+                }
+            }
+
+            return GenericFace;
+        }
+
+        /// <summary>True for the Segoe UI family and its weights (Segoe UI, Segoe UI Semibold, ...).</summary>
+        public static bool IsWindowsFace(string name)
+        {
+            return !string.IsNullOrEmpty(name) && name.StartsWith(WindowsFace, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>The family a font of <paramref name="requested"/> uses on Linux: the given family for a Windows face, else the requested name.</summary>
+        public static string ResolveFamily(string requested, string family)
+        {
+            if (string.IsNullOrEmpty(requested))
+            {
+                return family;
+            }
+
+            return IsWindowsFace(requested) ? family : requested;
+        }
+
+        /// <summary>The family for a requested name, using the chosen <see cref="Family"/>.</summary>
+        public static string Resolve(string requested)
+        {
+            return ResolveFamily(requested, Family);
+        }
+
+        /// <summary>A font in the chosen family at the given point size (never a pixel size).</summary>
+        public static Font Create(float pointSize, FontStyle style)
+        {
+            return new Font(Family, pointSize, style, GraphicsUnit.Point);
+        }
+
+        private static bool InstalledFamily(string name)
+        {
+            try
+            {
+                using (InstalledFontCollection fonts = new InstalledFontCollection())
+                {
+                    foreach (FontFamily family in fonts.Families)
+                    {
+                        if (string.Equals(family.Name, name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // No font list (no fontconfig): every name is treated as missing, so the generic face is used.
+            }
+
+            return false;
+        }
+    }
+}

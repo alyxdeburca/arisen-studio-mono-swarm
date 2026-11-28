@@ -1,0 +1,411 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace ArisenStudio.Controls
+{
+    /// <summary>
+    /// The dark look of the controls the stock WinForms renderers would otherwise draw light: menus and context menus (hover
+    /// and drop-down colours), tooltips, disabled text boxes, and the close-mark hover. Every colour decision is a pure function
+    /// here so it can be checked without a window (Tests/SelfCheck/OldDarkSkinControlChecks.cs). The skin (OldDarkSkin) calls them.
+    /// Which values come from the old app is cited on each member; the rest are chosen to match the screenshots and need a
+    /// screenshot compare on the builder.
+    /// </summary>
+    public static class OldDarkSkinControls
+    {
+        /// <summary>Close-mark hover red. GameTrainersDialog.Designer.cs:168, GameCheatsDialog.Designer.cs:245,
+        /// CustomModDialog.Designer.cs:335, GameSaveDialog.Designer.cs:345 (ImageClose ItemAppearance.Hovered FillColor Red).</summary>
+        public static readonly Color CloseHover = Color.Red;
+
+        /// <summary>Tooltip background. NOT in the old code (the old tooltips were the DevExpress skin's): the dark panel colour.</summary>
+        public static Color ToolTipBack()
+        {
+            return OldDarkSkin.Panel;
+        }
+
+        /// <summary>Tooltip text. The skin's main text colour (GameCheatsDialog.Designer.cs:271).</summary>
+        public static Color ToolTipFore()
+        {
+            return OldDarkSkin.Text;
+        }
+
+        /// <summary>
+        /// Text colour of a text box, combo box or spin box: the skin's text colour when enabled, the disabled colour when not.
+        /// The disabled colour is SystemColors.ControlDarkDark, the old disabled tile text (MainWindow.Designer.cs:1848).
+        /// </summary>
+        public static Color TextForeColour(bool enabled)
+        {
+            return enabled ? OldDarkSkin.Text : OldDarkSkin.Disabled;
+        }
+
+        /// <summary>The highlight of a hovered menu item: the skin's hover colour (MainWindow.Designer.cs:1814).</summary>
+        public static Color MenuHover()
+        {
+            return OldDarkSkin.Hover;
+        }
+
+        /// <summary>
+        /// Makes a tooltip draw on the dark palette: owner-drawn, sized to its text, with ToolTipBack and ToolTipFore.
+        /// Never throws. Call it once for each ToolTip the app creates (ToolTip is a component, not a control).
+        /// </summary>
+        public static void ThemeToolTip(ToolTip tip)
+        {
+            if (tip == null)
+            {
+                return;
+            }
+
+            try
+            {
+                tip.OwnerDraw = true;
+                tip.Popup -= OnPopup;
+                tip.Popup += OnPopup;
+                tip.Draw -= OnDraw;
+                tip.Draw += OnDraw;
+            }
+            catch (Exception)
+            {
+                // A tooltip that cannot be owner-drawn keeps the stock look.
+            }
+        }
+
+        private static void OnPopup(object sender, PopupEventArgs e)
+        {
+            Font font = e.AssociatedControl == null ? SystemFonts.MessageBoxFont : e.AssociatedControl.Font;
+            Size text = TextRenderer.MeasureText(TipText(sender, e), font);
+            e.ToolTipSize = new Size(text.Width + 12, text.Height + 8);
+        }
+
+        private static void OnDraw(object sender, DrawToolTipEventArgs e)
+        {
+            using (SolidBrush back = new SolidBrush(ToolTipBack()))
+            {
+                e.Graphics.FillRectangle(back, e.Bounds);
+            }
+
+            using (SolidBrush fore = new SolidBrush(ToolTipFore()))
+            {
+                e.Graphics.DrawString(e.ToolTipText, e.Font, fore, e.Bounds.X + 6, e.Bounds.Y + 4);
+            }
+        }
+
+        private static string TipText(object sender, PopupEventArgs e)
+        {
+            // The popup event does not carry the text in every framework version; the tooltip's own text is the source when known.
+            ToolTip tip = sender as ToolTip;
+            if (tip != null && e.AssociatedControl != null)
+            {
+                string text = tip.GetToolTip(e.AssociatedControl);
+                if (!string.IsNullOrEmpty(text))
+                {
+                    return text;
+                }
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>
+        /// The menu colours of the dark skin: the hover, the drop-down background, the borders and the image margin. A
+        /// ToolStripProfessionalRenderer with this table draws menus and context menus dark. Each override is a skin colour.
+        /// </summary>
+        public sealed class DarkMenuColors : ProfessionalColorTable
+        {
+            public override Color MenuItemSelected
+            {
+                get { return MenuHover(); }
+            }
+
+            public override Color MenuItemSelectedGradientBegin
+            {
+                get { return MenuHover(); }
+            }
+
+            public override Color MenuItemSelectedGradientEnd
+            {
+                get { return MenuHover(); }
+            }
+
+            public override Color MenuItemBorder
+            {
+                get { return OldDarkSkin.Border; }
+            }
+
+            public override Color MenuBorder
+            {
+                get { return OldDarkSkin.Border; }
+            }
+
+            public override Color ToolStripDropDownBackground
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color ImageMarginGradientBegin
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color ImageMarginGradientMiddle
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color ImageMarginGradientEnd
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color ToolStripGradientBegin
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+
+            public override Color ToolStripGradientEnd
+            {
+                get { return OldDarkSkin.Panel; }
+            }
+        }
+
+        /// <summary>Accent line under the selected tab. Chosen to match the blue accent of the Windows details tabs
+        /// (windows-readme-mods-details.png) and the tile blue (MainWindow.Designer.cs:3158). Screenshot compare needed.</summary>
+        public static readonly Color TabAccent = Color.FromArgb(0, 120, 215);
+
+        private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, object> OwnerDrawnTabs =
+            new System.Runtime.CompilerServices.ConditionalWeakTable<TabControl, object>();
+
+        /// <summary>
+        /// Makes a TabControl draw its tabs on the dark palette: owner-drawn, flat, with the accent line under the selected tab.
+        /// Registered once per TabControl. The draw is the same whether the skin is on or off (the stock colours then).
+        /// Used by the skin for every native TabControl and by PageTabs (Controls/PageTabs.cs). Never throws.
+        /// </summary>
+        public static void ThemeTabControl(TabControl tabs)
+        {
+            if (tabs == null)
+            {
+                return;
+            }
+
+            try
+            {
+                tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+                tabs.DrawItem -= OnTabDrawItem;
+                tabs.DrawItem += OnTabDrawItem;
+
+                object seen;
+                if (!OwnerDrawnTabs.TryGetValue(tabs, out seen))
+                {
+                    OwnerDrawnTabs.Add(tabs, tabs);
+                }
+            }
+            catch (Exception)
+            {
+                // A tab control that cannot be owner-drawn keeps the stock headers.
+            }
+        }
+
+        private static void OnTabDrawItem(object sender, DrawItemEventArgs e)
+        {
+            TabControl tabs = sender as TabControl;
+            if (tabs != null)
+            {
+                DrawTab(tabs, e);
+            }
+        }
+
+        /// <summary>The tab's background, text and accent colours: the skin's panel and text colours when the skin is on.</summary>
+        public static void TabColours(bool skinOn, out Color back, out Color fore, out bool accent)
+        {
+            back = skinOn ? OldDarkSkin.Panel : SystemColors.Control;
+            fore = skinOn ? OldDarkSkin.Text : SystemColors.ControlText;
+            accent = skinOn;
+        }
+
+        /// <summary>Draws one tab: the background, the centred caption and, under the selected tab, the accent line.</summary>
+        public static void DrawTab(TabControl tabs, DrawItemEventArgs e)
+        {
+            Rectangle bounds = tabs.GetTabRect(e.Index);
+            bool selected = e.Index == tabs.SelectedIndex;
+
+            Color back;
+            Color fore;
+            bool accent;
+            TabColours(OldDarkSkin.Enabled, out back, out fore, out accent);
+
+            using (SolidBrush background = new SolidBrush(back))
+            {
+                e.Graphics.FillRectangle(background, bounds);
+            }
+
+            using (SolidBrush text = new SolidBrush(fore))
+            using (StringFormat format = new StringFormat())
+            {
+                format.Alignment = StringAlignment.Center;
+                format.LineAlignment = StringAlignment.Center;
+                e.Graphics.DrawString(tabs.TabPages[e.Index].Text, tabs.Font, text, bounds, format);
+            }
+
+            if (selected && accent)
+            {
+                using (SolidBrush line = new SolidBrush(TabAccent))
+                {
+                    e.Graphics.FillRectangle(line, bounds.X, bounds.Bottom - 3, bounds.Width, 3);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Finds the ToolTip components of an owner (a form or a page) and themes them, so no page has to call ThemeToolTip itself:
+        /// the ToolTip fields of the owner and its base classes, and any ToolTip in an IContainer field (the designer's components).
+        /// Returns how many ToolTips were themed. Never throws.
+        /// </summary>
+        public static int ThemeToolTipsOn(object owner)
+        {
+            int count = 0;
+            if (owner == null)
+            {
+                return 0;
+            }
+
+            try
+            {
+                for (Type type = owner.GetType(); type != null && type != typeof(object); type = type.BaseType)
+                {
+                    System.Reflection.FieldInfo[] fields = type.GetFields(System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+                        | System.Reflection.BindingFlags.DeclaredOnly);
+
+                    foreach (System.Reflection.FieldInfo field in fields)
+                    {
+                        if (typeof(ToolTip).IsAssignableFrom(field.FieldType) || typeof(System.ComponentModel.IContainer).IsAssignableFrom(field.FieldType))
+                        {
+                            object value = field.GetValue(owner);
+                            count += ThemeToolTipValue(value);
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // A form whose fields cannot be read keeps the stock tooltips.
+            }
+
+            return count;
+        }
+
+        private static int ThemeToolTipValue(object value)
+        {
+            ToolTip tip = value as ToolTip;
+            if (tip != null)
+            {
+                ThemeToolTip(tip);
+                return 1;
+            }
+
+            System.ComponentModel.IContainer container = value as System.ComponentModel.IContainer;
+            if (container == null)
+            {
+                return 0;
+            }
+
+            int count = 0;
+            foreach (System.ComponentModel.IComponent component in container.Components)
+            {
+                ToolTip componentTip = component as ToolTip;
+                if (componentTip != null)
+                {
+                    ThemeToolTip(componentTip);
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
+        /// Puts the stock tooltips back for the owner's ToolTip fields and components (the same search as ThemeToolTipsOn):
+        /// the owner-draw is switched off and the skin's handlers are removed. Never throws.
+        /// </summary>
+        public static int RevertToolTipsOn(object owner)
+        {
+            int count = 0;
+            if (owner == null)
+            {
+                return 0;
+            }
+
+            try
+            {
+                for (Type type = owner.GetType(); type != null && type != typeof(object); type = type.BaseType)
+                {
+                    System.Reflection.FieldInfo[] fields = type.GetFields(System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+                        | System.Reflection.BindingFlags.DeclaredOnly);
+
+                    foreach (System.Reflection.FieldInfo field in fields)
+                    {
+                        if (typeof(ToolTip).IsAssignableFrom(field.FieldType) || typeof(System.ComponentModel.IContainer).IsAssignableFrom(field.FieldType))
+                        {
+                            count += RevertToolTipValue(field.GetValue(owner));
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Same rule as ThemeToolTipsOn: never throw.
+            }
+
+            return count;
+        }
+
+        private static int RevertToolTipValue(object value)
+        {
+            ToolTip tip = value as ToolTip;
+            if (tip != null)
+            {
+                RevertToolTip(tip);
+                return 1;
+            }
+
+            System.ComponentModel.IContainer container = value as System.ComponentModel.IContainer;
+            if (container == null)
+            {
+                return 0;
+            }
+
+            int count = 0;
+            foreach (System.ComponentModel.IComponent component in container.Components)
+            {
+                ToolTip componentTip = component as ToolTip;
+                if (componentTip != null)
+                {
+                    RevertToolTip(componentTip);
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private static void RevertToolTip(ToolTip tip)
+        {
+            tip.Popup -= OnPopup;
+            tip.Draw -= OnDraw;
+            tip.OwnerDraw = false;
+        }
+
+        private static ToolStripRenderer _darkRenderer;
+
+        /// <summary>The shared dark renderer for menu strips and context menus. Created once.</summary>
+        public static ToolStripRenderer DarkRenderer()
+        {
+            if (_darkRenderer == null)
+            {
+                _darkRenderer = new ToolStripProfessionalRenderer(new DarkMenuColors());
+            }
+
+            return _darkRenderer;
+        }
+    }
+}
