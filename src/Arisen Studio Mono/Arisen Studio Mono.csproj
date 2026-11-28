@@ -206,6 +206,42 @@
     <EmbeddedResource Include="Resources\Icons\dialog-edit-16.png">
       <LogicalName>ArisenStudio.Icons.dialog-edit-16.png</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-dashboard-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-dashboard-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-downloads-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-downloads-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-installed-files-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-installed-files-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-file-manager-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-file-manager-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-settings-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-settings-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-game-mods-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-game-mods-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-homebrew-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-homebrew-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-resources-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-resources-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-pkg-store-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-pkg-store-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-games-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-games-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-game-saves-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-game-saves-16.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\nav-game-cheats-16.png">
+      <LogicalName>ArisenStudio.Icons.nav-game-cheats-16.png</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Resources\Icons\ribbon-about-32.png">
       <LogicalName>ArisenStudio.Icons.ribbon-about-32.png</LogicalName>
     </EmbeddedResource>
@@ -326,6 +362,7 @@
     <Compile Include="Forms\Shell\AboutPage.cs" />
     <Compile Include="Forms\Shell\IShellPage.cs" />
     <Compile Include="Forms\Shell\NavListPanel.cs" />
+    <Compile Include="Forms\Shell\NavIcons.cs" />
     <Compile Include="Forms\Shell\PageHost.cs" />
     <Compile Include="Forms\Shell\PlaceholderPage.cs" />
     <Compile Include="Forms\Shell\ShellPageKeys.cs" />
@@ -415,6 +452,7 @@
     <Compile Include="Controls\Theme\DarkGridRules.cs" />
     <Compile Include="Controls\Theme\SkinShapes.cs" />
     <Compile Include="Controls\DarkComboBox.cs" />
+    <Compile Include="Controls\DarkButton.cs" />
     <Compile Include="Services\BootPluginsFile.cs" />
     <Compile Include="Services\Ps3ToolText.cs" />
     <Compile Include="Services\ConsolePaths.cs" />

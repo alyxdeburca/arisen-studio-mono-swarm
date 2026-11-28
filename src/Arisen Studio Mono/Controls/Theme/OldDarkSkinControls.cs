@@ -427,6 +427,26 @@ namespace ArisenStudio.Controls
             tip.OwnerDraw = false;
         }
 
+        /// <summary>
+        /// The dark menu renderer: the professional renderer with the dark colour table, and the skin's disabled text colour for disabled items
+        /// (the framework's disabled text is the system grey, which is not legible on the dark menus). Shared by DarkRenderer().
+        /// </summary>
+        public sealed class DarkToolStripRenderer : ToolStripProfessionalRenderer
+        {
+            public DarkToolStripRenderer() : base(new DarkMenuColors())
+            {
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                if (e != null && e.Item != null && !e.Item.Enabled)
+                {
+                    e.TextColor = OldDarkSkin.Disabled;
+                }
+                base.OnRenderItemText(e);
+            }
+        }
+
         private static ToolStripRenderer _darkRenderer;
 
         /// <summary>The shared dark renderer for menu strips and context menus. Created once.</summary>
@@ -434,7 +454,7 @@ namespace ArisenStudio.Controls
         {
             if (_darkRenderer == null)
             {
-                _darkRenderer = new ToolStripProfessionalRenderer(new DarkMenuColors());
+                _darkRenderer = new DarkToolStripRenderer();
             }
 
             return _darkRenderer;

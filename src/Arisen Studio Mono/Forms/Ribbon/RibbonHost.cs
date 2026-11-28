@@ -46,7 +46,9 @@ namespace ArisenStudio.Shell
             // two caption lines, the group caption and the horizontal scroll bar.
             // Budget (VISUAL-PLAN R1 d): icon + two caption lines + group caption + the scroll bar, about 13% of the window height.
             int ribbonRow = (32 + Font.Height * 2 + 4) + (Font.Height + 2) + 4 + SystemInformation.HorizontalScrollBarHeight;
-            _content = new Panel { Dock = DockStyle.Fill, AutoSize = false, AutoScroll = true, Height = ribbonRow };
+            // Dock Top, not Fill: the host is AutoSize, and an AutoSize parent does not count a Fill child's height, so with Fill the
+            // host shrank to the tab row and the groups vanished (CI run 16). Top docks add their height to the host.
+            _content = new Panel { Dock = DockStyle.Top, AutoSize = false, AutoScroll = true, Height = ribbonRow };
             foreach (string tab in new[] { HomeTab, ToolsTab })
             {
                 FlowLayoutPanel page = new FlowLayoutPanel
@@ -244,6 +246,16 @@ namespace ArisenStudio.Shell
         {
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
             {
+            }
+
+            // Fills the strip (and its item margins) with the strip's own BackColor. The stock renderer paints its light
+            // gradient there, which showed as the cream block at the left of the status bar (CI run 16).
+            protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+            {
+                using (SolidBrush brush = new SolidBrush(e.ToolStrip.BackColor))
+                {
+                    e.Graphics.FillRectangle(brush, e.AffectedBounds);
+                }
             }
 
             protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)

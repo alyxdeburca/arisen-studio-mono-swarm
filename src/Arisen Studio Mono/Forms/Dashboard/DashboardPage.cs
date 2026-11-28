@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ArisenStudio.Controls;
@@ -24,12 +25,12 @@ namespace ArisenStudio.Forms.Dashboard
 
         private const string RefreshText = "Refresh";
 
-        // The dark card look of the Windows dashboard (windows-readme-dashboard.png): slightly lighter card panels with a thin
-        // border and muted secondary text. Fixed here; the skin owner may move these to the theme later.
-        private static readonly Color CardBack = OldDarkSkin.Window;
+        // Card look (visual plan D1, CI run 16): a filled rounded card #252525, one step lighter than the page (#202020), with no
+        // grey outline. The corners come from the frame's rounded region (SkinShapes). Muted secondary text as before.
+        private static readonly Color CardBack = Color.FromArgb(37, 37, 37);
+        private const int CardRadius = 8;
+        private const int CardPadding = 12;
         private static readonly Color CardMuted = Color.FromArgb(160, 160, 160);
-        // The 1 px card frame, measured on windows-readme-dashboard.png: (64,64,64) on the card colour (32,32,32).
-        private static readonly Color CardBorder = Color.FromArgb(64, 64, 64);
         private static readonly Color ModTileBlue = Color.FromArgb(0, 120, 215);
         private static readonly Color ModTileGreen = Color.FromArgb(26, 163, 86);
         private const string PreviousText = "Previous";
@@ -42,6 +43,9 @@ namespace ArisenStudio.Forms.Dashboard
 
         private readonly Panel favouritesHost = new Panel();
         private TilePanel favourites;
+        // D2 (visual plan, CI run 16): "Our Favorite Mods" is its own card, as the old designer's PanelOurFavoriteMods.
+        private readonly Panel favouriteModsHost = new Panel();
+        private TilePanel favouriteMods;
         private readonly List<Image> ownedImages = new List<Image>();
 
         private readonly Label headerNews = new Label();
@@ -95,8 +99,12 @@ namespace ArisenStudio.Forms.Dashboard
             int gap = Math.Max(4, Font.Height / 2);
             Padding = new Padding(gap);
 
+            // The page colour the cards are measured against (one step darker than CardBack, visual plan D1).
+            BackColor = OldDarkSkin.Window;
+
             // Favourites: tile groups are rebuilt on every load.
             favouritesHost.Dock = DockStyle.Fill;
+            favouriteModsHost.Dock = DockStyle.Fill;
 
             // News card.
             ConfigureHeader(headerNews);
@@ -150,11 +158,16 @@ namespace ArisenStudio.Forms.Dashboard
             // boxes and no scroll bar (CI run 7 showed a light native bar and a boxed sub-list). The card has room for the three groups.
             statsHost.Dock = DockStyle.Fill;
             statsHost.AutoScroll = false;
+            // D5 (visual plan, CI run 16): no frame or rule around the list (the summary-to-list rule was the host's own border).
+            statsHost.BorderStyle = BorderStyle.None;
+            statsHost.Padding = Padding.Empty;
             statsHost.FlowDirection = FlowDirection.TopDown;
             statsHost.WrapContents = false;
             labelStatsSummary.AutoSize = true;
             labelStatsSummary.UseMnemonic = false;
             labelStatsSummary.Dock = DockStyle.Fill;
+            // D5: 6 px between the summary (downloads, last updated) and the platform block.
+            labelStatsSummary.Margin = new Padding(0, 0, 0, 6);
             // The downloads total and last-updated lines are bold, as the Windows statistics card (windows-readme-dashboard.png).
             labelStatsSummary.Font = headerFont;
             labelStatsSummary.ForeColor = OldDarkSkin.Text;
@@ -216,7 +229,19 @@ namespace ArisenStudio.Forms.Dashboard
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 35F));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 30F));
 
-            Control favouritesSection = MakeSection(null, favouritesHost, gap);
+            // D2 (visual plan, CI run 16): two cards stacked, Our Favorite Games above Our Favorite Mods, 50% each (the old
+            // TableDashboard1 rows 50/50, MainWindow.Designer.cs:3566-3681). Each card has its own frame; its header is the tile
+            // group's header, so the header is inside the card even with no data.
+            TableLayoutPanel favouriteCards = new TableLayoutPanel();
+            favouriteCards.Dock = DockStyle.Fill;
+            favouriteCards.Margin = Padding.Empty;
+            favouriteCards.ColumnCount = 1;
+            favouriteCards.RowCount = 2;
+            favouriteCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            favouriteCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            favouriteCards.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            favouriteCards.Controls.Add(MakeSection(null, favouritesHost, gap), 0, 0);
+            favouriteCards.Controls.Add(MakeSection(null, favouriteModsHost, gap), 0, 1);
             Control newsSection = MakeSection(MakeHeaderRow(headerNews, linkRefreshNews), newsHost, gap);
             Control announcementsSection = MakeSection(MakeHeaderRow(headerAnnouncements), announcementsBody, gap);
             Control changeLogSection = MakeSection(MakeHeaderRow(headerChangeLog, buttonPrevious, buttonNext), changeLogHost, gap);
@@ -226,8 +251,11 @@ namespace ArisenStudio.Forms.Dashboard
             newsStats.Controls.Add(newsSection, 0, 0);
             newsStats.Controls.Add(statsSection, 1, 0);
 
-            root.Controls.Add(favouritesSection, 0, 0);
+            root.Controls.Add(favouriteCards, 0, 0);
             root.Controls.Add(newsStats, 0, 1);
+            // The news and statistics cards run down to the bottom of the page, as the Windows cards do, so the statistics card
+            // has room for its content (CI run 16 showed it much shorter than the Windows card). The change log stays in column 1.
+            root.SetRowSpan(newsStats, 2);
             root.Controls.Add(announcementsSection, 1, 0);
             root.Controls.Add(pollSection, 1, 1);
             root.Controls.Add(changeLogSection, 1, 2);
@@ -317,12 +345,18 @@ namespace ArisenStudio.Forms.Dashboard
         {
             DisposeFavourites();
 
+            // One tile panel per card (D2): the games panel and the mods panel each show their own group header.
             TilePanel panel = new TilePanel();
             panel.Dock = DockStyle.Fill;
             panel.AddGroup(GamesGroup, GamesHeaderText());
-            panel.AddGroup(ModsGroup, Localize("OUR_FAVORITE_MODS", "Our Favorite Mods"));
             favourites = panel;
             favouritesHost.Controls.Add(panel);
+
+            TilePanel modsPanel = new TilePanel();
+            modsPanel.Dock = DockStyle.Fill;
+            modsPanel.AddGroup(ModsGroup, Localize("OUR_FAVORITE_MODS", "Our Favorite Mods"));
+            favouriteMods = modsPanel;
+            favouriteModsHost.Controls.Add(modsPanel);
 
             // The old app loads these tiles only when a console profile is set (MainWindow.cs:10384-10385, SetStatusConsole), and
             // filters them by that console's platform. With no console there are no tiles, as in the old app at start-up.

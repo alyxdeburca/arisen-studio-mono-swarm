@@ -1,0 +1,117 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace ArisenStudio.Controls
+{
+    /// <summary>
+    /// The colours of <see cref="DarkButton"/>. Pure, checked by Tests/SelfCheck/VisualWaveA1Checks.cs.
+    /// </summary>
+    public static class DarkButtonPalette
+    {
+        /// <summary>The face colour by state: the panel colour, the hover colour, or the pressed colour.</summary>
+        public static Color Face(bool enabled, bool hovered, bool pressed)
+        {
+            if (!enabled)
+            {
+                return OldDarkSkin.Panel;
+            }
+            if (pressed)
+            {
+                return OldDarkSkin.Selection;
+            }
+            return hovered ? OldDarkSkin.Hover : OldDarkSkin.Panel;
+        }
+
+        /// <summary>The caption colour: the skin text when enabled, the legible disabled colour when not (the framework's disabled look is not used).</summary>
+        public static Color Caption(bool enabled)
+        {
+            return enabled ? OldDarkSkin.Text : OldDarkSkin.Disabled;
+        }
+    }
+
+    /// <summary>
+    /// A button drawn by the skin: a flat face with a 1 px border, hover and pressed faces, and the caption in the skin text colour or,
+    /// when the button is disabled, in <see cref="OldDarkSkin.Disabled"/>. The framework's disabled caption (an embossed grey) is not used,
+    /// so the disabled text is legible on the dark surfaces. Click, Enabled, Text and Font behave as a Button.
+    /// </summary>
+    public class DarkButton : Button
+    {
+        private bool _hovered;
+        private bool _pressed;
+
+        public DarkButton()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer
+                | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            FlatStyle = FlatStyle.Flat;
+            FlatAppearance.BorderSize = 0;
+            UseMnemonic = false;
+            BackColor = OldDarkSkin.Panel;
+            ForeColor = OldDarkSkin.Text;
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            base.OnMouseEnter(e);
+            _hovered = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            base.OnMouseLeave(e);
+            _hovered = false;
+            _pressed = false;
+            Invalidate();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            _pressed = true;
+            Invalidate();
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            _pressed = false;
+            Invalidate();
+        }
+
+        protected override void OnEnabledChanged(EventArgs e)
+        {
+            base.OnEnabledChanged(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (e == null || e.Graphics == null)
+            {
+                return;
+            }
+
+            Graphics g = e.Graphics;
+            Rectangle bounds = ClientRectangle;
+            if (bounds.Width <= 0 || bounds.Height <= 0)
+            {
+                return;
+            }
+
+            using (SolidBrush face = new SolidBrush(DarkButtonPalette.Face(Enabled, _hovered, _pressed)))
+            {
+                g.FillRectangle(face, bounds);
+            }
+
+            using (Pen border = new Pen(OldDarkSkin.Border))
+            {
+                g.DrawRectangle(border, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+            }
+
+            TextRenderer.DrawText(g, Text, Font, bounds, DarkButtonPalette.Caption(Enabled),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        }
+    }
+}

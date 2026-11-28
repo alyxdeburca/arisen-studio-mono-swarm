@@ -56,6 +56,8 @@ namespace ArisenStudio.Shell
             _split = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 };
             _split.Panel1.Controls.Add(_nav);
             _split.Panel2.Controls.Add(_pages);
+            // The splitter's own area takes the nav colour, so no other colour shows beside the nav column.
+            _split.Panel1.BackColor = OldDarkSkin.Panel;
 
             // The ribbon (Home and Tools tabs, grouped large icons) replaces the old single strip (board 98, windows-readme-dashboard.png).
             _ribbonHost = new RibbonHost();

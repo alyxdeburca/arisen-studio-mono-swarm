@@ -24,6 +24,26 @@ namespace ArisenStudio.Tests.SelfCheck
             cases.Add(new SelfCheckCase("VisualA1.Box.DisabledBorderIsNotBrighter", BoxDisabledBorder));
             cases.Add(new SelfCheckCase("VisualA1.Tabs.SelectionAndAccentAgree", TabsSelectionAndAccentAgree));
             cases.Add(new SelfCheckCase("VisualA1.Tabs.HeaderCountFollowsVisiblePages", TabsHeaderCount));
+            cases.Add(new SelfCheckCase("VisualA1.Combo.ButtonInsideTheBox", ComboButtonInsideTheBox));
+            cases.Add(new SelfCheckCase("VisualA1.Button.DisabledCaptionAndFaces", ButtonDisabledCaptionAndFaces));
+        }
+
+        private static void ComboButtonInsideTheBox()
+        {
+            Rectangle wide = DarkComboPalette.ButtonRectangle(new Size(120, 23));
+            SelfCheckAssert.Equal(DarkComboPalette.ButtonWidth, wide.Width, "the drop button is 17 px wide on a normal box");
+            SelfCheckAssert.True(wide.Right <= 120 && wide.Bottom <= 23 && wide.X >= 1 && wide.Y >= 1, "the drop button sits inside the 1 px border");
+            Rectangle tiny = DarkComboPalette.ButtonRectangle(new Size(10, 5));
+            SelfCheckAssert.True(tiny.Width <= 8 && tiny.Right <= 10 && tiny.Bottom <= 5, "a tiny box never gets a button larger than the box");
+        }
+
+        private static void ButtonDisabledCaptionAndFaces()
+        {
+            SelfCheckAssert.Equal(OldDarkSkin.Disabled.ToArgb(), DarkButtonPalette.Caption(false).ToArgb(), "a disabled button's caption is the legible disabled colour");
+            SelfCheckAssert.Equal(OldDarkSkin.Text.ToArgb(), DarkButtonPalette.Caption(true).ToArgb(), "an enabled button's caption is the skin text");
+            SelfCheckAssert.Equal(OldDarkSkin.Panel.ToArgb(), DarkButtonPalette.Face(false, true, true).ToArgb(), "a disabled button keeps the panel face, whatever the pointer does");
+            SelfCheckAssert.Equal(OldDarkSkin.Selection.ToArgb(), DarkButtonPalette.Face(true, false, true).ToArgb(), "a pressed button uses the selection face");
+            SelfCheckAssert.Equal(OldDarkSkin.Hover.ToArgb(), DarkButtonPalette.Face(true, true, false).ToArgb(), "a hovered button uses the hover face");
         }
 
         private static void DisabledLegibleOnInputAndPanel()
@@ -58,7 +78,9 @@ namespace ArisenStudio.Tests.SelfCheck
         private static void ComboItemColours()
         {
             SelfCheckAssert.Equal(OldDarkSkin.Selection.ToArgb(), DarkComboPalette.ItemBack(true).ToArgb(), "the highlighted item uses the selection colour");
-            SelfCheckAssert.Equal(OldDarkSkin.Input.ToArgb(), DarkComboPalette.ItemBack(false).ToArgb(), "other items use the input colour");
+            SelfCheckAssert.Equal(DarkComboPalette.ComboBack.ToArgb(), DarkComboPalette.ItemBack(false).ToArgb(), "other items use the combo back colour");
+            SelfCheckAssert.Equal(Color.FromArgb(43, 43, 43).ToArgb(), DarkComboPalette.ComboBack.ToArgb(), "the closed box is #2b2b2b");
+            SelfCheckAssert.Equal(Color.FromArgb(80, 80, 80).ToArgb(), DarkComboPalette.ComboBorder.ToArgb(), "the closed box border is #505050");
             SelfCheckAssert.Equal(OldDarkSkin.Disabled.ToArgb(), DarkComboPalette.ItemText(false).ToArgb(), "a disabled combo's text is the disabled colour");
         }
 

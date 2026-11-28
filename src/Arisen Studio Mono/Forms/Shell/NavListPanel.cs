@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
+using ArisenStudio.Controls;
 
 namespace ArisenStudio.Shell
 {
@@ -45,6 +46,9 @@ namespace ArisenStudio.Shell
 
         public NavListPanel()
         {
+            // The panel colour, the same colour the skin gives the status bar (OldDarkSkin.PaintToolStrip), so the nav column
+            // runs unbroken into the status bar (CI run 16: the colour changed at the last row, y 507).
+            BackColor = OldDarkSkin.Panel;
             // Windows sidebar (integration/visual-guide/windows-readme-dashboard.png, old AccordionControl): flat rows with a
             // full-row highlight, no plus/minus glyphs, group headers in bold that are not selectable (a click toggles them).
             _tree = new TreeView
@@ -59,6 +63,7 @@ namespace ArisenStudio.Shell
                 Font = SystemFonts.MessageBoxFont,
                 ItemHeight = SystemFonts.MessageBoxFont.Height + 12,
                 Indent = 18,
+                BackColor = OldDarkSkin.Panel,
                 // Owner-drawn rows, so the selected row can use the skin's dark selection colour (Windows: dark grey with white text).
                 DrawMode = TreeViewDrawMode.OwnerDrawText
             };
@@ -330,7 +335,7 @@ namespace ArisenStudio.Shell
             bool selected = (e.State & TreeNodeStates.Selected) != 0;
             Color back = selected
                 ? (skin ? ArisenStudio.Controls.OldDarkSkin.Selection : SystemColors.Highlight)
-                : (skin ? ArisenStudio.Controls.OldDarkSkin.Window : _tree.BackColor);
+                : (skin ? ArisenStudio.Controls.OldDarkSkin.Panel : _tree.BackColor);
             Color fore = selected
                 ? (skin ? ArisenStudio.Controls.OldDarkSkin.Text : SystemColors.HighlightText)
                 : (skin ? ArisenStudio.Controls.OldDarkSkin.Text : _tree.ForeColor);
@@ -341,8 +346,11 @@ namespace ArisenStudio.Shell
                 e.Graphics.FillRectangle(brush, row);
             }
 
+            // The text runs from its indent to the right edge of the row. The node bounds are only as wide as the caption, so a
+            // narrow rectangle wrapped "Installed Files" and clipped "Dashboard" (CI run 16). One line, ellipsis if it is still too long.
             Font font = e.Node.NodeFont ?? _tree.Font;
-            TextRenderer.DrawText(e.Graphics, e.Node.Text, font, e.Bounds, fore, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
+            Rectangle textRect = new Rectangle(e.Bounds.Left, e.Bounds.Top, Math.Max(0, _tree.ClientSize.Width - e.Bounds.Left - 4), e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, e.Node.Text, font, textRect, fore, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
         }
 
         // Old NavigationMenu custom draw (MainWindow.cs:10612-10644): a separator line under the Dashboard and Settings items.
