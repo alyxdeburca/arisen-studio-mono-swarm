@@ -423,6 +423,21 @@ namespace ArisenStudio.Shell
                 return "the shell has no size (" + width + "x" + height + ")";
             }
 
+            // Mono's Control.DrawToBitmap creates a Bitmap per visible child and throws GDI+ InvalidParameter for a child with no
+            // size (CI run 4: every page failed that way). Report each such control anywhere in the shell, and hide it for the
+            // capture only (the process ends after the capture), so the rest of the screen is still saved.
+            List<Control> unsized = new List<Control>();
+            List<string> unsizedPaths = new List<string>();
+            CollectUnsized(shell, Describe(shell), unsized, unsizedPaths);
+            foreach (string unsizedPath in unsizedPaths)
+            {
+                Console.WriteLine("PAGE-CAPTURE-ZERO " + unsizedPath);
+            }
+            foreach (Control unsizedControl in unsized)
+            {
+                unsizedControl.Visible = false;
+            }
+
             using (Bitmap bitmap = new Bitmap(width, height))
             {
                 shell.DrawToBitmap(bitmap, new Rectangle(0, 0, width, height));
@@ -458,6 +473,28 @@ namespace ArisenStudio.Shell
         }
 
         // Visible controls only, as PageCaptureHarness does.
+        private static void CollectUnsized(Control control, string path, IList<Control> controls, IList<string> paths)
+        {
+            foreach (Control child in control.Controls)
+            {
+                if (!child.Visible)
+                {
+                    continue;
+                }
+
+                string childPath = path + "/" + Describe(child);
+                if (child.Width <= 0 || child.Height <= 0)
+                {
+                    controls.Add(child);
+                    paths.Add(childPath + " (" + child.Width + "x" + child.Height + ")");
+                }
+                else
+                {
+                    CollectUnsized(child, childPath, controls, paths);
+                }
+            }
+        }
+
         private static void CheckSizes(Control control, string path, IList<string> problems)
         {
             if (control.Width <= 0 || control.Height <= 0)

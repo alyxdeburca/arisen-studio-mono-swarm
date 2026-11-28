@@ -39,11 +39,12 @@ namespace ArisenStudio.Tests.SelfCheck
         // Pure: an unset tree (any height at or below 16, as Mono may report) is raised; a page's own height is kept.
         private static void TreeItemHeightRule()
         {
-            SelfCheckAssert.True(OldDarkSkin.ShouldRaiseTreeItemHeight(16, 33), "the WinForms default 16 is raised to the row height");
-            SelfCheckAssert.True(OldDarkSkin.ShouldRaiseTreeItemHeight(-1, 33), "an unset tree (-1) is raised to the row height");
-            SelfCheckAssert.True(!OldDarkSkin.ShouldRaiseTreeItemHeight(30, 33), "a page height of 30 (NavListPanel font + 12) is kept");
-            SelfCheckAssert.True(!OldDarkSkin.ShouldRaiseTreeItemHeight(40, 33), "a page height above the row height is kept");
-            SelfCheckAssert.True(!OldDarkSkin.ShouldRaiseTreeItemHeight(16, 10), "no raise when the row height is not larger than the default");
+            SelfCheckAssert.True(OldDarkSkin.ShouldRaiseTreeItemHeight(16, 33, 15), "the WinForms default 16 is raised to the row height");
+            SelfCheckAssert.True(OldDarkSkin.ShouldRaiseTreeItemHeight(-1, 33, 15), "an unset tree (-1) is raised to the row height");
+            SelfCheckAssert.True(!OldDarkSkin.ShouldRaiseTreeItemHeight(30, 33, 15), "a page height of 30 (NavListPanel font + 12) is kept");
+            SelfCheckAssert.True(!OldDarkSkin.ShouldRaiseTreeItemHeight(40, 33, 15), "a page height above the row height is kept");
+            SelfCheckAssert.True(!OldDarkSkin.ShouldRaiseTreeItemHeight(16, 10, 15), "no raise when the row height is not larger than the default");
+            SelfCheckAssert.True(OldDarkSkin.ShouldRaiseTreeItemHeight(18, 33, 15), "a font-derived height (18 for a 15 px font, as Mono reports) is raised");
         }
 
         private static void LayoutRaisesSmallFontOnly()

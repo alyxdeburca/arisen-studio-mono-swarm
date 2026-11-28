@@ -134,13 +134,13 @@ namespace ArisenStudio.Tests.SelfCheck
                 Button toggle = ToggleOf(first);
 
                 SelfCheckAssert.Equal(3, firstPaths.Items.Count, "install paths listed in the first row");
-                SelfCheckAssert.Equal(0F, first.RowStyles[4].Height, "first row starts collapsed");
-                SelfCheckAssert.Equal(0F, second.RowStyles[4].Height, "second row starts collapsed");
+                SelfCheckAssert.Equal(20F, first.RowStyles[4].Height, "first row starts collapsed");
+                SelfCheckAssert.Equal(20F, second.RowStyles[4].Height, "second row starts collapsed");
 
                 // Expand.
                 SelfCheckReflect.RaiseClick(toggle);
                 SelfCheckAssert.Equal(ExpandedHeight(dialog, 3), first.RowStyles[4].Height, "first row expanded height");
-                SelfCheckAssert.Equal(0F, second.RowStyles[4].Height, "toggling one row leaves the other alone");
+                SelfCheckAssert.Equal(20F, second.RowStyles[4].Height, "toggling one row leaves the other alone");
 
                 // Collapse: 20, never 0 (a zero-height ListBox cannot be drawn on Mono).
                 SelfCheckReflect.RaiseClick(toggle);

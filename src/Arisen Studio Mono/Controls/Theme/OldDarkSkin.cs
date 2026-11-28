@@ -653,7 +653,7 @@ namespace ArisenStudio.Controls
             // builders (Mono returned a value other than 16 for an unset tree, CI run 2), so "not set" means at most DefaultTreeItemHeight.
             // RowTemplate.Height 22 and ColumnHeadersHeight 23 stay exact-match, as they are read from real grid defaults.
             TreeView tree = control as TreeView;
-            if (tree != null && ShouldRaiseTreeItemHeight(tree.ItemHeight, rowHeight))
+            if (tree != null && ShouldRaiseTreeItemHeight(tree.ItemHeight, rowHeight, control.Font.Height))
             {
                 tree.ItemHeight = rowHeight;
             }
@@ -688,9 +688,11 @@ namespace ArisenStudio.Controls
         /// at or below <see cref="DefaultTreeItemHeight"/>, which covers an unset tree on every builder) and the row height is larger.
         /// A page's own height (for example NavListPanel's font + 12) is never lowered or replaced. Pure.
         /// </summary>
-        public static bool ShouldRaiseTreeItemHeight(int itemHeight, int rowHeight)
+        public static bool ShouldRaiseTreeItemHeight(int itemHeight, int rowHeight, int fontHeight)
         {
-            return itemHeight <= DefaultTreeItemHeight && itemHeight < rowHeight;
+            // "Not set" = the WinForms default (16) or, on Mono, a height derived from the font (CI run 4: 18 for a 15 px font).
+            // A page's own height (NavListPanel: font + 12) is above that and is kept.
+            return itemHeight < rowHeight && (itemHeight <= DefaultTreeItemHeight || itemHeight <= fontHeight + 4);
         }
 
         // The font to use for a control: the same font when it is large enough, else a font of the same family and style at
