@@ -71,6 +71,11 @@ jobs:
         run: |
           mkdir -p captures/tools-tab && sudo chmod -R 777 captures
           docker run --rm -e ARISEN_RIBBON_TAB=Tools -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --smoke --page dashboard --capture /work/captures/tools-tab 2>&1 | tail -20 | tee logs/07-tools-tab.log
+      - name: "Backend probe (real network - status check, catalogue load, one mod download)"
+        if: always()
+        continue-on-error: true
+        run: |
+          docker run --rm -v "$PWD:/work" -v "$PWD/scripts:/scripts:ro" mono:6.12 bash /scripts/run-in-mono.sh Release --backend-probe 2>&1 | tail -30 | tee logs/08-backend-probe.log
       - name: Collect build logs
         if: always()
         run: |

@@ -259,6 +259,13 @@ namespace ArisenStudio
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Fatal(e.ExceptionObject);
             ArisenStudio.Extensions.HttpExtensions.EnsureStrictTlsPolicy();
 
+            // CI: --backend-probe reaches the real backends with the app's own code (status check, DatabaseClient catalogue load,
+            // one mod download) and prints PROBE-* lines. No window, no shell. Exit 0 only when all three worked.
+            if (args.Contains("--backend-probe"))
+            {
+                return BackendProbe();
+            }
+
             if (args.Contains("--selfcheck"))
             {
 #if SELFCHECK
@@ -445,6 +452,76 @@ namespace ArisenStudio
                 };
                 t.Start();
             };
+        }
+
+        private static int BackendProbe()
+        {
+            int failures = 0;
+            try
+            {
+                AppBootstrapper.Initialize(false);
+
+                ArisenStudio.Runtime.Startup.ServerStatus status = ArisenStudio.Runtime.Startup.StartupStatusCheck
+                    .GetStatusAsync(TimeSpan.FromSeconds(20), System.Threading.CancellationToken.None, Console.WriteLine).GetAwaiter().GetResult();
+                Console.WriteLine("PROBE-STATUS " + status + " (" + Urls.StatusCheck + ")");
+                if (status != ArisenStudio.Runtime.Startup.ServerStatus.Up) { failures++; }
+
+                ArisenStudio.Database.DatabaseClient client = ArisenStudio.Database.DatabaseClient.InitializeAsync(true).GetAwaiter().GetResult();
+                Console.WriteLine("PROBE-CATALOGUE ps3 gameMods=" + ModCount(client.GameModsPS3) + " ps3 homebrew=" + ModCount(client.HomebrewPS3)
+                    + " ps3 resources=" + ModCount(client.ResourcesPS3) + " x360 gameMods=" + ModCount(client.GameModsX360)
+                    + " x360 homebrew=" + ModCount(client.HomebrewX360)
+                    + " announcements=" + (client.Announcements == null ? "null" : "loaded")
+                    + " favouriteGames=" + (client.FavoriteGames == null ? "null" : "loaded") + " favouriteMods=" + (client.FavoriteMods == null ? "null" : "loaded"));
+                if (ModCount(client.GameModsPS3) <= 0) { failures++; }
+
+                // One mod download through the app's own HttpExtensions.DownloadFileAsync, stopped after 12 seconds (a partial file proves the link).
+                string url = null;
+                string name = null;
+                if (client.GameModsPS3 != null && client.GameModsPS3.Library != null)
+                {
+                    foreach (ArisenStudio.Models.Database.ModItemData mod in client.GameModsPS3.Library)
+                    {
+                        if (mod != null && mod.DownloadFiles != null && mod.DownloadFiles.Count > 0 && !string.IsNullOrEmpty(mod.DownloadFiles[0].Url))
+                        {
+                            url = mod.DownloadFiles[0].Url;
+                            name = mod.Name;
+                            break;
+                        }
+                    }
+                }
+
+                if (url == null)
+                {
+                    Console.WriteLine("PROBE-DOWNLOAD no mod with a download url");
+                    failures++;
+                }
+                else
+                {
+                    string file = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "arisen-probe-" + Guid.NewGuid().ToString("N") + ".bin");
+                    using (System.Threading.CancellationTokenSource cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(12)))
+                    {
+                        bool ok;
+                        try { ok = ArisenStudio.Extensions.HttpExtensions.DownloadFileAsync(url, file, null, null, null, cts.Token).GetAwaiter().GetResult(); }
+                        catch (Exception ex) { ok = false; Console.WriteLine("PROBE-DOWNLOAD exception " + ex.GetType().Name + ": " + ex.Message); }
+                        long size = System.IO.File.Exists(file) ? new System.IO.FileInfo(file).Length : -1;
+                        Console.WriteLine("PROBE-DOWNLOAD mod='" + name + "' url=" + url + " completed=" + ok + " bytesOnDisk=" + size);
+                        if (size <= 0) { failures++; }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("PROBE-ERROR " + ex.GetType().Name + ": " + ex.Message);
+                failures++;
+            }
+
+            Console.WriteLine(failures == 0 ? "PROBE-OK" : "PROBE-FAIL " + failures);
+            return failures == 0 ? 0 : 1;
+        }
+
+        private static int ModCount(ModsData data)
+        {
+            return data == null || data.Library == null ? -1 : data.Library.Count;
         }
 
         private static bool Capture(Form f, string path)
