@@ -158,7 +158,8 @@ namespace ArisenStudio.Forms.Dialogs.Details
 
             // AddAction places each button left of the ones added before it, after Close.
             // Added Help, Report, Favorite, Install, Download, so the visual order is Download, Install, Favorite, Report Issue, Help & Support, Close.
-            Button buttonHelp = _layout.AddAction("Help && Support", ButtonHelpSupport_Click);
+            // The footer is a DarkButton (no mnemonics), so the caption is a single '&' (CI run 35 showed a literal '&&').
+            Button buttonHelp = _layout.AddAction("Help & Support", ButtonHelpSupport_Click);
             Button buttonReport = _layout.AddAction("Report Issue", ButtonReportIssue_Click);
             _buttonFavorite = _layout.AddAction("Add to Favorites", ButtonFavorite_Click);
             _buttonInstall = _layout.AddAction("Install", ButtonInstall_Click);

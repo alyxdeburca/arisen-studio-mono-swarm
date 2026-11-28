@@ -327,7 +327,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _ = _tabs.SetTitle(TabDescriptionId, Lookup("LABEL_DESCRIPTION", "Description"));
 
             _buttonReport.Text = EscapeMnemonic(Lookup("LABEL_REPORT_ISSUE", "Report Issue"));
-            _buttonHelp.Text = Lookup("LABEL_HELP_SUPPORT", "Help && Support");
+            _buttonHelp.Text = Lookup("LABEL_HELP_SUPPORT", "Help & Support").Replace("&&", "&");
         }
 
         private void ShowModDetails()

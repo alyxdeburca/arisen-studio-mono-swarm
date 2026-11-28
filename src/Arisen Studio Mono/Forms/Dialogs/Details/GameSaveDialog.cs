@@ -151,7 +151,8 @@ namespace ArisenStudio.Forms.Dialogs.Details
 
             // AddAction places each button to the left of the ones before it, after Close.
             // Added Help, Report, Favorite, Install, Download, so the visual order is Download, Install, Favorite, Report, Help, Close.
-            _buttonHelp = _layout.AddAction("Help && Support", ButtonHelp_Click);
+            // The footer is a DarkButton (no mnemonics), so the caption is a single '&' (CI run 35 showed a literal '&&').
+            _buttonHelp = _layout.AddAction("Help & Support", ButtonHelp_Click);
             _buttonReport = _layout.AddAction("Report Issue", ButtonReport_Click);
             _buttonFavorite = _layout.AddAction("Add to Favorites", ButtonFavorite_Click);
             _buttonInstall = _layout.AddAction("Install", ButtonInstall_Click);
@@ -323,7 +324,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _ = _tabs.SetTitle("downloads", Lookup("LABEL_DOWNLOADS", "Downloads"));
 
             _buttonReport.Text = Lookup("LABEL_REPORT_ISSUE", "Report Issue");
-            _buttonHelp.Text = Lookup("LABEL_HELP_SUPPORT", "Help && Support");
+            _buttonHelp.Text = Lookup("LABEL_HELP_SUPPORT", "Help & Support").Replace("&&", "&");
         }
 
         private void ShowGameSaveDetails()

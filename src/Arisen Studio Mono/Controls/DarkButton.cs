@@ -141,7 +141,24 @@ namespace ArisenStudio.Controls
             }
 
             // UseMnemonic is false, so a mnemonic text ("Help &amp;&amp; Support", "&amp;Save") is shown as the old Button would: && is one &, a lone & is dropped.
-            string caption = (Text ?? string.Empty).Replace("&&", "\u0001").Replace("&", string.Empty).Replace("\u0001", "&");
+            // A lone & followed by a space is a literal ampersand ("Help & Support"); one followed by a character is a mnemonic marker.
+            string caption = System.Text.RegularExpressions.Regex.Replace((Text ?? string.Empty).Replace("&&", "\u0001"), "&(?=\\S)", string.Empty)
+                .Replace("\u0001", "&");
+            if (Image != null)
+            {
+                // The Details footers set an icon (SetFooterIcon): drawn left of the caption, the pair centred.
+                int gap = 6;
+                int textW = TextRenderer.MeasureText(g, caption, Font, new Size(int.MaxValue, bounds.Height),
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding).Width;
+                int total = Image.Width + gap + textW;
+                int x = bounds.X + Math.Max(4, (bounds.Width - total) / 2);
+                g.DrawImage(Image, x, bounds.Y + (bounds.Height - Image.Height) / 2, Image.Width, Image.Height);
+                bounds = new Rectangle(x + Image.Width + gap, bounds.Y, Math.Max(1, bounds.Right - (x + Image.Width + gap)), bounds.Height);
+                TextRenderer.DrawText(g, caption, Font, bounds, DarkButtonPalette.Caption(Enabled),
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+                return;
+            }
+
             TextRenderer.DrawText(g, caption, Font, bounds, DarkButtonPalette.Caption(Enabled),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
         }
