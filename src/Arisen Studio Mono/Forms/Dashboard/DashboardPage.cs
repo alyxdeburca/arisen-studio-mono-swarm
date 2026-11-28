@@ -932,11 +932,27 @@ namespace ArisenStudio.Forms.Dashboard
             // CI run 32 (PAGE-CAPTURE-ANN): the control tree is right (placeholder hidden, host docked over the full body) but the
             // screen still showed the old placeholder pixels on the left, with the item only painted where it had been invalidated
             // on the right. Mono does not repaint the area of a control that was just hidden, so repaint the whole body.
+            // CI run 33: the invalidate did not help either, so the placeholder is also taken out of the body while there are items
+            // (a removed control cannot leave pixels behind) and put back, behind the host, when the list is empty again.
             Control body = announcementsItemsHost.Parent;
             if (body != null)
             {
+                if (empty)
+                {
+                    if (noAnnouncements.Parent != body)
+                    {
+                        body.Controls.Add(noAnnouncements);
+                    }
+                    noAnnouncements.BringToFront();
+                }
+                else if (noAnnouncements.Parent == body)
+                {
+                    body.Controls.Remove(noAnnouncements);
+                }
+
                 body.PerformLayout();
                 body.Invalidate(true);
+                body.Update();
             }
         }
 
