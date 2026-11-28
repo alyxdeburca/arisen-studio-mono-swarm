@@ -109,31 +109,6 @@ namespace ArisenStudio.Forms.Dashboard
             ResumeLayout(true);
         }
 
-        /// <summary>
-        /// The message wraps across the full width of the card (CI live capture: the auto-sized message ran past the item and was cut).
-        /// The message is capped to the item's inner width on every layout; the title and timestamp keep their own sizes.
-        /// </summary>
-        protected override void OnLayout(LayoutEventArgs levent)
-        {
-            base.OnLayout(levent);
-            if (LabelMessage == null)
-            {
-                return;
-            }
-
-            int width = ClientSize.Width - Padding.Horizontal;
-            if (width <= 0)
-            {
-                return;
-            }
-
-            Size cap = new Size(width, 0);
-            if (LabelMessage.MaximumSize != cap)
-            {
-                LabelMessage.MaximumSize = cap;
-            }
-        }
-
         /// <summary>Announcement id, as given by the data source.</summary>
         public int Id { get; private set; }
 

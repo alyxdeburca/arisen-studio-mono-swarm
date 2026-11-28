@@ -109,28 +109,6 @@ namespace ArisenStudio.Controls
             }
         }
 
-        /// <summary>The message wraps across the item's inner width (the auto-sized link label otherwise ran past the card). Same rule as AnnouncementItem.</summary>
-        protected override void OnLayout(LayoutEventArgs levent)
-        {
-            base.OnLayout(levent);
-            if (LabelMessage == null)
-            {
-                return;
-            }
-
-            int width = ClientSize.Width - Padding.Horizontal;
-            if (width <= 0)
-            {
-                return;
-            }
-
-            Size cap = new Size(width, 0);
-            if (LabelMessage.MaximumSize != cap)
-            {
-                LabelMessage.MaximumSize = cap;
-            }
-        }
-
         private void LabelMessage_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
             string url = e.Link.LinkData as string;
