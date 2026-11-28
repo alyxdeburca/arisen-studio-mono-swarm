@@ -310,10 +310,6 @@ namespace ArisenStudio.Shell
             {
             }
 
-            protected override void OnRenderButtonBorder(ToolStripItemRenderEventArgs e)
-            {
-            }
-
             protected override void OnRenderItemBackground(ToolStripItemRenderEventArgs e)
             {
             }
