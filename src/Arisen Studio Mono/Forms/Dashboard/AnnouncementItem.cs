@@ -43,7 +43,8 @@ namespace ArisenStudio.Forms.Dashboard
             Id = id;
             this.timeStamp = timeStamp;
             Font = SystemFonts.MessageBoxFont;
-            titleFont = new Font(Font, FontStyle.Bold);
+            // Bold from the requested family when it has a bold face (ArisenStudio.Controls.AppFonts.Bold, Balthus's fix for Mono).
+            titleFont = ArisenStudio.Controls.AppFonts.Bold(Font);
             int pad = Math.Max(4, Font.Height / 2);
 
             Padding = new Padding(pad);

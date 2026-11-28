@@ -65,7 +65,7 @@ namespace ArisenStudio.Controls
             Font = SystemFonts.MessageBoxFont;
             BackColor = PanelColour();
             ForeColor = TextColour();
-            _boldFont = new Font(Font, FontStyle.Bold);
+            _boldFont = AppFonts.Bold(Font);
             _headerHeight = Font.Height + 14;
 
             _tabs = new TabControl

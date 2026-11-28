@@ -35,7 +35,7 @@ namespace ArisenStudio.Shell
         public RibbonHost()
         {
             Font = SystemFonts.MessageBoxFont;
-            _boldFont = new Font(Font, FontStyle.Bold);
+            _boldFont = AppFonts.Bold(Font);
             Dock = DockStyle.Top;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
@@ -107,6 +107,43 @@ namespace ArisenStudio.Shell
         public void UseBorderlessRenderers()
         {
             ApplyBorderlessRenderer(this);
+            // A page that is not selected is not a child of this control (SelectTab swaps it out), so its strips are reached here too.
+            foreach (FlowLayoutPanel page in _tabPages.Values)
+            {
+                ApplyBorderlessRenderer(page);
+            }
+        }
+
+        /// <summary>
+        /// Prints each ribbon strip's renderer type and each ribbon panel's border style to stdout (PAGE-CAPTURE lines in the CI log).
+        /// Used to find which control draws the outline boxes around the groups (CI run 40).
+        /// </summary>
+        public void ReportRibbonBorders()
+        {
+            ReportBorders(this, "ribbon");
+            foreach (KeyValuePair<string, FlowLayoutPanel> page in _tabPages)
+            {
+                ReportBorders(page.Value, "page " + page.Key);
+            }
+        }
+
+        private static void ReportBorders(Control parent, string path)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                string name = child.GetType().Name;
+                ToolStrip strip = child as ToolStrip;
+                if (strip != null)
+                {
+                    Console.WriteLine("PAGE-CAPTURE ribbon strip " + path + " renderer=" + (strip.Renderer == null ? "null" : strip.Renderer.GetType().Name) + " size=" + strip.Size);
+                }
+                Panel panel = child as Panel;
+                if (panel != null)
+                {
+                    Console.WriteLine("PAGE-CAPTURE ribbon panel " + path + " " + name + " border=" + panel.BorderStyle + " size=" + panel.Size);
+                }
+                ReportBorders(child, path + "/" + name);
+            }
         }
 
         private static void ApplyBorderlessRenderer(Control parent)

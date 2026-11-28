@@ -64,8 +64,8 @@ namespace ArisenStudio.Controls
             SuspendLayout();
 
             Font = SystemFonts.MessageBoxFont;
-            nameFont = new Font(Font, FontStyle.Bold);
-            valueFont = new Font(Font, FontStyle.Bold);
+            nameFont = AppFonts.Bold(Font);
+            valueFont = AppFonts.Bold(Font);
             int pad = Math.Max(4, Font.Height / 2);
 
             Padding = new Padding(pad);

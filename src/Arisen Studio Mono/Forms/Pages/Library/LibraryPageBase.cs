@@ -713,7 +713,7 @@ namespace ArisenStudio.Forms.Pages.Library
                 // The caption sits above its editor, bold, as the Windows filter labels (LabelGameModsPS3Filter*, Designer.cs:1576-1791).
                 label.AutoSize = false;
                 label.UseMnemonic = false;
-                label.Font = filterLabelFont ?? (filterLabelFont = new Font(Font, FontStyle.Bold));
+                label.Font = filterLabelFont ?? (filterLabelFont = AppFonts.Bold(Font));
                 label.ForeColor = OldDarkSkin.Text;
                 label.BackColor = OldDarkSkin.Panel;
                 label.Height = 18;

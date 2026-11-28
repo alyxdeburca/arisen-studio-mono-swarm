@@ -41,7 +41,7 @@ namespace ArisenStudio.Controls
             // The Windows dashboard card look (windows-readme-dashboard.png): dark entries with light text.
             BackColor = OldDarkSkin.Window;
             ForeColor = OldDarkSkin.Text;
-            versionFont = new Font(Font, FontStyle.Bold);
+            versionFont = AppFonts.Bold(Font);
             int pad = Math.Max(4, Font.Height / 2);
 
             Padding = new Padding(pad);

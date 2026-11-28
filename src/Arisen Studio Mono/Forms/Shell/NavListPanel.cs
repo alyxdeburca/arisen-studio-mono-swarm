@@ -76,7 +76,7 @@ namespace ArisenStudio.Shell
                 // Owner-drawn rows, so the selected row can use the skin's dark selection colour (Windows: dark grey with white text).
                 DrawMode = TreeViewDrawMode.OwnerDrawText
             };
-            _groupFont = new Font(_tree.Font, FontStyle.Bold);
+            _groupFont = AppFonts.Bold(_tree.Font);
             _tree.BeforeSelect += TreeBeforeSelect;
             _tree.NodeMouseClick += TreeNodeMouseClick;
             _tree.AfterSelect += TreeAfterSelect;

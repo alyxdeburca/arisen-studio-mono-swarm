@@ -23,7 +23,7 @@ namespace ArisenStudio.Controls
             SetStyle(ControlStyles.SupportsTransparentBackColor, true);
 
             Font = SystemFonts.MessageBoxFont;
-            _nameFont = new Font(Font, FontStyle.Bold);
+            _nameFont = AppFonts.Bold(Font);
             int pad = Math.Max(2, Font.Height / 2);
 
             _labelName = new Label

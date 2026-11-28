@@ -31,6 +31,14 @@ namespace ArisenStudio.Tests.SelfCheck
             cases.Add(new SelfCheckCase("VisualA1.Track.ClampAndRange", TrackClampAndRange));
             cases.Add(new SelfCheckCase("VisualA1.Track.ThumbAndValueRoundTrip", TrackThumbAndValueRoundTrip));
             cases.Add(new SelfCheckCase("VisualA1.Group.FrameIs505050", GroupFrameIs505050));
+            cases.Add(new SelfCheckCase("VisualA1.Font.BoldUsesRequestedOnlyWithBoldFace", BoldUsesRequestedOnlyWithBoldFace));
+        }
+
+        private static void BoldUsesRequestedOnlyWithBoldFace()
+        {
+            SelfCheckAssert.Equal("Open Sans", AppFonts.ChooseBoldName("Open Sans", "DejaVu Sans", true), "a requested family with a bold face is used for bold text");
+            SelfCheckAssert.Equal("DejaVu Sans", AppFonts.ChooseBoldName("Open Sans", "DejaVu Sans", false), "a requested family without a bold face falls back to the checked family");
+            SelfCheckAssert.Equal("DejaVu Sans", AppFonts.ChooseBoldName("", "DejaVu Sans", true), "no requested name uses the checked family");
         }
 
         private static void TrackClampAndRange()

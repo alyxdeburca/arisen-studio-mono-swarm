@@ -67,9 +67,9 @@ namespace ArisenStudio.Forms.Dialogs.Details
 
             int h = Font.Height;
             int pad = h / 2;
-            _boldFont = new Font(Font, FontStyle.Bold);
+            _boldFont = AppFonts.Bold(Font); // real bold face on Mono (board 353)
             // Fact values in the download rows are bold 9 pt in the old row (DownloadFileItem.Designer.cs:127-170).
-            _valueFont = new Font(Font, FontStyle.Bold);
+            _valueFont = AppFonts.Bold(Font);
             _separatorHeight = Math.Max(1, h / 12);
 
             // Stats: the old five-column grid. Row 0 holds System Type, Mod Type, Version, Created By and Submitted By;

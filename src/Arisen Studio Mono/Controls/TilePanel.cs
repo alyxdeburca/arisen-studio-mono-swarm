@@ -170,7 +170,7 @@ namespace ArisenStudio.Controls
         private void RebuildHeaderFont()
         {
             Font previous = _headerFont;
-            _headerFont = new Font(Font, FontStyle.Bold);
+            _headerFont = AppFonts.Bold(Font);
             foreach (GroupView group in _groups)
             {
                 group.Header.Font = _headerFont;

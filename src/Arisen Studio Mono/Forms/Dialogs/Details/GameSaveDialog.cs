@@ -54,9 +54,9 @@ namespace ArisenStudio.Forms.Dialogs.Details
             SizeGripStyle = SizeGripStyle.Hide;
             StartPosition = FormStartPosition.CenterParent;
 
-            _boldFont = new Font(Font, FontStyle.Bold);
+            _boldFont = AppFonts.Bold(Font); // real bold face on Mono (board 353)
             // Stat values in the download rows are bold, as in the old row (DownloadFileItem.Designer.cs:127-170).
-            _valueFont = new Font(Font, FontStyle.Bold);
+            _valueFont = AppFonts.Bold(Font);
 
             int h = Font.Height;
             int pad = h / 2;

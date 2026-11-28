@@ -146,6 +146,7 @@ namespace ArisenStudio.Shell
             // BackColor, and its items are transparent so the strip colour shows through (CI run 18: cream block, light top and
             // bottom lines). Attach themes a form once, so this stays.
             _ribbonHost.UseBorderlessRenderers();
+            _ribbonHost.ReportRibbonBorders();
             _status.Renderer = new RibbonHost.BorderlessRenderer();
             // The stock status strip padding reserves a right-hand area for the sizing grip, which showed as a cream block at the
             // right end of the status row (CI run 19). The grip is off, so there is no padding.

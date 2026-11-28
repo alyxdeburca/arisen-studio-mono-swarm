@@ -97,7 +97,8 @@ namespace ArisenStudio.Forms.Dashboard
             SuspendLayout();
 
             Font = SystemFonts.MessageBoxFont;
-            headerFont = new Font(Font, FontStyle.Bold);
+            // Bold from the requested family when it has a bold face (AppFonts.Bold; Mono's message font has none, so new Font(Font, Bold) rendered regular).
+            headerFont = AppFonts.Bold(Font);
             int gap = Math.Max(4, Font.Height / 2);
             Padding = new Padding(gap);
 

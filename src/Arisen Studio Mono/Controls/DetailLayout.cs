@@ -42,7 +42,7 @@ namespace ArisenStudio.Controls
             int h = Font.Height;
             int pad = h / 2;
 
-            _boldFont = new Font(Font, FontStyle.Bold);
+            _boldFont = AppFonts.Bold(Font);
             _separatorHeight = Math.Max(1, h / 12);
 
             // Crumbs: "section / category (region)". The slash is always shown; empty parts show as empty text.

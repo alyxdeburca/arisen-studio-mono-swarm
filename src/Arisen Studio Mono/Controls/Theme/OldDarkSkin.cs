@@ -750,7 +750,9 @@ namespace ArisenStudio.Controls
                 return null;
             }
 
-            string family = AppFonts.Resolve(current.FontFamily.Name);
+            // A grid's bold header uses the family only when it has a bold face (Mono synthesises none); else the checked family.
+            string requested = AppFonts.Resolve(current.FontFamily.Name);
+            string family = AppFonts.ChooseBoldName(requested, AppFonts.Family, AppFonts.BoldFaceAvailable(requested));
             string key = family + "|bold|" + current.Size.ToString(System.Globalization.CultureInfo.InvariantCulture);
             Font font;
             if (!ReadableFonts.TryGetValue(key, out font))

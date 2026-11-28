@@ -193,7 +193,7 @@ namespace ArisenStudio.Forms.Pages
         {
             if (_listHeaderFont == null)
             {
-                _listHeaderFont = new Font(SystemFonts.MessageBoxFont.FontFamily, 9.25F, FontStyle.Bold);
+                _listHeaderFont = AppFonts.Bold(new Font(SystemFonts.MessageBoxFont.FontFamily, 9.25F));
             }
 
             return _listHeaderFont;
@@ -335,6 +335,49 @@ namespace ArisenStudio.Forms.Pages
                     column.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
                     column.Width = width;
                 }
+            }
+
+            if (!narrow)
+            {
+                FillRemainingWidth();
+            }
+        }
+
+        // Wide grid: the columns without a pinned width (Name) share the width that the pinned columns leave, so the row reaches the
+        // right edge as in the Windows list (windows-readme-game-mods.png). A stale Fill width is replaced here (CI run 40: the
+        // filter row ended 158 px short of the grid's right edge). The grid's size handler runs this again on every resize.
+        private void FillRemainingWidth()
+        {
+            int used = 0;
+            List<DataGridViewColumn> open = new List<DataGridViewColumn>();
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                if (!column.Visible)
+                {
+                    continue;
+                }
+                int width;
+                if (TryPinnedWidth(column, out width))
+                {
+                    used += width;
+                }
+                else
+                {
+                    open.Add(column);
+                }
+            }
+            if (open.Count == 0)
+            {
+                return;
+            }
+
+            bool scrolls = grid.RowCount * grid.RowTemplate.Height > grid.ClientSize.Height - grid.ColumnHeadersHeight;
+            int available = grid.ClientSize.Width - used - (scrolls ? SystemInformation.VerticalScrollBarWidth : 0);
+            int share = Math.Max(40, available / open.Count);
+            foreach (DataGridViewColumn column in open)
+            {
+                column.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+                column.Width = share;
             }
         }
 

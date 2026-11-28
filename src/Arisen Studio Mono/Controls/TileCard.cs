@@ -441,7 +441,7 @@ namespace ArisenStudio.Controls
         private void RebuildFonts()
         {
             DisposeTitleFont();
-            _titleFont = new Font(Font, FontStyle.Bold);
+            _titleFont = AppFonts.Bold(Font);
         }
 
         private void DisposeTitleFont()

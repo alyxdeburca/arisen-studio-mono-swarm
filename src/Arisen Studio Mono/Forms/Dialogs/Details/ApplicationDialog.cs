@@ -61,7 +61,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
 
             int h = Font.Height;
             int pad = h / 2;
-            _boldFont = new Font(Font, FontStyle.Bold);
+            _boldFont = AppFonts.Bold(Font); // real bold face on Mono (board 353)
 
             // Stats: three columns, two rows. The right-hand column and the bottom row carry no extra margin.
             _statTitleId = CreateStat(new Padding(0, 0, pad, pad));

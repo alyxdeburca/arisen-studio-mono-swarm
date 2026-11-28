@@ -44,7 +44,7 @@ namespace ArisenStudio.Controls
             Id = id;
             this.timeStamp = timeStamp;
             Font = SystemFonts.MessageBoxFont;
-            titleFont = new Font(Font, FontStyle.Bold);
+            titleFont = AppFonts.Bold(Font);
             int pad = Math.Max(4, Font.Height / 2);
 
             Padding = new Padding(pad);

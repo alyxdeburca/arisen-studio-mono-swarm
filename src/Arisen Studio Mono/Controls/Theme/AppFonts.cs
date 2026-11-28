@@ -135,6 +135,54 @@ namespace ArisenStudio.Controls
             return ResolveFamily(requested, Family);
         }
 
+        /// <summary>
+        /// The bold version of a control's font. The old code used new Font(Font, FontStyle.Bold), which keeps the control's own family
+        /// (the system message font), and that family often has no bold face on Mono, so headings stayed regular (CI run 40). This keeps
+        /// the requested family when it has a bold face, else uses the chosen family (which is checked for one), at the same point size.
+        /// </summary>
+        public static Font Bold(Font baseFont)
+        {
+            float size = baseFont != null ? baseFont.SizeInPoints : WindowsPointSize;
+            string requested = baseFont != null ? baseFont.FontFamily.Name : Family;
+            string family = ChooseBoldName(requested, Family, BoldFaceAvailable(requested));
+            try
+            {
+                return new Font(family, size, FontStyle.Bold, GraphicsUnit.Point);
+            }
+            catch (ArgumentException)
+            {
+                return new Font(Family, size, FontStyle.Bold, GraphicsUnit.Point);
+            }
+        }
+
+        /// <summary>The family a bold font uses: the requested one when it has a bold face, else the chosen fallback. Pure.</summary>
+        public static string ChooseBoldName(string requested, string fallback, bool requestedHasBold)
+        {
+            return requestedHasBold && !string.IsNullOrEmpty(requested) ? requested : fallback;
+        }
+
+        private static readonly Dictionary<string, bool> BoldFaces = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>True when the named family is installed with a bold face (cached per name). Never throws.</summary>
+        public static bool BoldFaceAvailable(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return false;
+            }
+
+            lock (Gate)
+            {
+                bool known;
+                if (!BoldFaces.TryGetValue(name, out known))
+                {
+                    known = HasBoldFace(name);
+                    BoldFaces[name] = known;
+                }
+                return known;
+            }
+        }
+
         /// <summary>A font in the chosen family at the given point size (never a pixel size).</summary>
         public static Font Create(float pointSize, FontStyle style)
         {

@@ -20,7 +20,7 @@ namespace ArisenStudio.Controls
         public StatItem()
         {
             Font = SystemFonts.MessageBoxFont;
-            _titleFont = new Font(Font, FontStyle.Bold);
+            _titleFont = AppFonts.Bold(Font);
 
             int gap = Math.Max(2, Font.Height / 4);
 
