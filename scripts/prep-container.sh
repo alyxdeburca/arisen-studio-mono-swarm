@@ -6,3 +6,6 @@ echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99noexpire
 apt-get update -o Acquire::Check-Valid-Until=false 2>&1 | tail -3
 apt-get install -y --no-install-recommends xvfb xauth openssl libgssapi-krb5-2 fonts-dejavu-core fonts-open-sans fontconfig 2>&1 | tail -3
 which xvfb-run
+echo "FC-DIAG installed fonts:"; fc-list : family style file | grep -i "dejavu\|open" | sort | head -20
+echo "FC-DIAG match DejaVu Sans:bold -> $(fc-match 'DejaVu Sans:bold' file style)"
+echo "FC-DIAG match Open Sans:bold -> $(fc-match 'Open Sans:bold' file style)"
