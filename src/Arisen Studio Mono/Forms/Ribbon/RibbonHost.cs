@@ -125,7 +125,10 @@ namespace ArisenStudio.Shell
                 ImageScalingSize = new Size(32, 32),
                 Font = Font,
                 Padding = new Padding(4, 0, 4, 0),
-                BackColor = BackColor
+                BackColor = BackColor,
+                // Room for a 32 px icon above two caption lines (CI run 13: the strips were 28 px, so the icons had no space). The
+                // minimum keeps the auto-sized strip at this height; the group caption sits under it.
+                MinimumSize = new Size(0, 32 + Font.Height * 2 + 16)
             };
 
             Label label = new Label

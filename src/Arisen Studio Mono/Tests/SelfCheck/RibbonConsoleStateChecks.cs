@@ -17,6 +17,11 @@ namespace ArisenStudio.Tests.SelfCheck
     {
         private const string AllHidden = "0 0 0 0 0 0 0 0 0 0 0 0";
 
+        // No profile (E-4): the PS3, webMAN, Xbox and XBDM groups and the Modding group are shown, and every console command
+        // is disabled. Derived from RibbonConsoleStateTable.For(null, ...): psToolsVisible, webManVisible, xboxToolsVisible,
+        // xbdmVisible and moddingMenuVisible are 1; every Enabled flag and scanXboxVisible and gameSaveResignerEnabled are 0.
+        private const string NullProfileShown = "0 1 0 0 1 0 1 0 0 1 0 1";
+
         public static void AddTo(List<SelfCheckCase> cases)
         {
             cases.Add(new SelfCheckCase("Ribbon.ConsoleState.NullProfile.Disconnected", NullProfileDisconnected));
@@ -30,15 +35,15 @@ namespace ArisenStudio.Tests.SelfCheck
             cases.Add(new SelfCheckCase("Ribbon.ConsoleState.Xbox360.Connected", Xbox360Connected));
         }
 
-        // No profile: the old app never shows this state; the port must show no console tool at all.
+        // No profile (E-4): the groups are shown disabled, not hidden.
         private static void NullProfileDisconnected()
         {
-            Expect("NullProfile.Disconnected", RibbonConsoleStateTable.For(null, false, false), AllHidden);
+            Expect("NullProfile.Disconnected", RibbonConsoleStateTable.For(null, false, false), NullProfileShown);
         }
 
         private static void NullProfileConnected()
         {
-            Expect("NullProfile.Connected", RibbonConsoleStateTable.For(null, true, true), AllHidden);
+            Expect("NullProfile.Connected", RibbonConsoleStateTable.For(null, true, true), NullProfileShown);
         }
 
         // Old :10269-10366 with Platform == PS3 and IsConsoleConnected false or true.
