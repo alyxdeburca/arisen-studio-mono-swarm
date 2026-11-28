@@ -508,6 +508,13 @@ namespace ArisenStudio.Shell
         {
             foreach (Control child in parent.Controls)
             {
+                if (child.GetType().Name.IndexOf("Announcement", StringComparison.Ordinal) >= 0
+                    || (parent.Parent != null && parent.Parent.GetType().Name.IndexOf("Announcement", StringComparison.Ordinal) >= 0))
+                {
+                    Console.WriteLine("PAGE-CAPTURE-ANN " + key + " " + child.GetType().Name + " name=" + child.Name + " bounds=" + child.Bounds
+                        + " visible=" + child.Visible + " dock=" + child.Dock + " parent=" + parent.GetType().Name + " parentBounds=" + parent.Bounds);
+                }
+
                 DataGridView grid = child as DataGridView;
                 if (grid != null && grid.Visible)
                 {
