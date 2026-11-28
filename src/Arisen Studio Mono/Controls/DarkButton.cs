@@ -63,17 +63,25 @@ namespace ArisenStudio.Controls
             ForeColor = OldDarkSkin.Text;
         }
 
+        private string DisplayCaption()
+        {
+            return System.Text.RegularExpressions.Regex.Replace((Text ?? string.Empty).Replace("&&", "\u0001"), "&(?=\\S)", string.Empty)
+                .Replace("\u0001", "&");
+        }
+
         public override Size GetPreferredSize(Size proposedSize)
         {
-            Size size = base.GetPreferredSize(proposedSize);
-            if (Image != null)
+            // The caption and the icon that OnPaint draws before it, measured here (CI run 37: the base measure left out the icon and the
+            // last footer button was cut; run 38: adding to the base measure over-stretched the buttons). Absolute, not relative to the base.
+            if (Image == null)
             {
-                // The base measure ignores the icon that OnPaint draws before the caption (CI run 37: the last footer button was cut).
-                size.Width += Image.Width + 14;
-                size.Height = Math.Max(size.Height, Image.Height + 8);
+                return base.GetPreferredSize(proposedSize);
             }
 
-            return size;
+            Size text = TextRenderer.MeasureText(DisplayCaption(), Font, new Size(int.MaxValue, int.MaxValue),
+                TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+            int pad = Font.Height;
+            return new Size(Image.Width + 6 + text.Width + pad * 2, Math.Max(text.Height, Image.Height) + 12);
         }
 
         protected override void OnMouseEnter(EventArgs e)
@@ -155,8 +163,7 @@ namespace ArisenStudio.Controls
 
             // UseMnemonic is false, so a mnemonic text ("Help &amp;&amp; Support", "&amp;Save") is shown as the old Button would: && is one &, a lone & is dropped.
             // A lone & followed by a space is a literal ampersand ("Help & Support"); one followed by a character is a mnemonic marker.
-            string caption = System.Text.RegularExpressions.Regex.Replace((Text ?? string.Empty).Replace("&&", "\u0001"), "&(?=\\S)", string.Empty)
-                .Replace("\u0001", "&");
+            string caption = DisplayCaption();
             if (Image != null)
             {
                 // The Details footers set an icon (SetFooterIcon): drawn left of the caption, the pair centred.
