@@ -39,6 +39,18 @@ namespace ArisenStudio.Controls
     {
         private bool _hovered;
         private bool _pressed;
+        private int _radius;
+
+        /// <summary>Corner radius in px. 0 (default) draws the square outlined button; above 0 a rounded fill with no outline.</summary>
+        public int Radius
+        {
+            get { return _radius; }
+            set
+            {
+                _radius = value < 0 ? 0 : value;
+                Invalidate();
+            }
+        }
 
         public DarkButton()
         {
@@ -100,14 +112,27 @@ namespace ArisenStudio.Controls
                 return;
             }
 
-            using (SolidBrush face = new SolidBrush(DarkButtonPalette.Face(Enabled, _hovered, _pressed)))
+            if (Radius > 0)
             {
-                g.FillRectangle(face, bounds);
-            }
+                // Capsule / rounded button (G5): corners show the parent colour, the face is a rounded fill, no outline.
+                using (SolidBrush behind = new SolidBrush(Parent != null ? Parent.BackColor : OldDarkSkin.Panel))
+                {
+                    g.FillRectangle(behind, bounds);
+                }
 
-            using (Pen border = new Pen(OldDarkSkin.Border))
+                SkinShapes.Fill(g, bounds, Radius, DarkButtonPalette.Face(Enabled, _hovered, _pressed));
+            }
+            else
             {
-                g.DrawRectangle(border, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+                using (SolidBrush face = new SolidBrush(DarkButtonPalette.Face(Enabled, _hovered, _pressed)))
+                {
+                    g.FillRectangle(face, bounds);
+                }
+
+                using (Pen border = new Pen(OldDarkSkin.Border))
+                {
+                    g.DrawRectangle(border, bounds.X, bounds.Y, bounds.Width - 1, bounds.Height - 1);
+                }
             }
 
             TextRenderer.DrawText(g, Text, Font, bounds, DarkButtonPalette.Caption(Enabled),

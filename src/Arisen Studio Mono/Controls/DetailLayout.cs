@@ -363,11 +363,13 @@ namespace ArisenStudio.Controls
         {
             int h = Font.Height;
             int pad = h / 2;
-            return new Button
+            // G5: footer capsules. DarkButton with a rounded face and legible disabled text; 8 px gaps between buttons.
+            return new DarkButton
             {
+                Radius = h,
                 AutoSize = true,
-                MinimumSize = new Size(h * 5, 0),
-                Margin = new Padding(pad / 2),
+                MinimumSize = new Size(h * 5, h + 12),
+                Margin = new Padding(4),
                 Text = text ?? string.Empty
             };
         }
