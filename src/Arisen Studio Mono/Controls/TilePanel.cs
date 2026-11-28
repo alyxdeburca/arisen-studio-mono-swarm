@@ -57,7 +57,7 @@ namespace ArisenStudio.Controls
                 throw new ArgumentException("A tile group with this id already exists: " + id, "id");
             }
 
-            Label header = new Label();
+            Label header = new BoldLabel();
             // Not auto-sized: Relayout gives the heading the column width and the height of its text, so the whole title shows
             // (CI run 7 cut "Our Favorite Games" to "Our Favorite" when the width was taken from the first measure).
             header.AutoSize = false;

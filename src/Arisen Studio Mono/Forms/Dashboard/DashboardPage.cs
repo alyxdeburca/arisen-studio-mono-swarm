@@ -50,11 +50,11 @@ namespace ArisenStudio.Forms.Dashboard
         private TilePanel favouriteMods;
         private readonly List<Image> ownedImages = new List<Image>();
 
-        private readonly Label headerNews = new Label();
-        private readonly Label headerAnnouncements = new Label();
-        private readonly Label headerChangeLog = new Label();
-        private readonly Label headerStatistics = new Label();
-        private readonly Label headerPoll = new Label();
+        private readonly Label headerNews = new BoldLabel();
+        private readonly Label headerAnnouncements = new BoldLabel();
+        private readonly Label headerChangeLog = new BoldLabel();
+        private readonly Label headerStatistics = new BoldLabel();
+        private readonly Label headerPoll = new BoldLabel();
         private readonly Label labelPollNote = new Label();
         private readonly Button linkRefreshNews = new Button();
         private readonly ToolTip refreshTip = new ToolTip();

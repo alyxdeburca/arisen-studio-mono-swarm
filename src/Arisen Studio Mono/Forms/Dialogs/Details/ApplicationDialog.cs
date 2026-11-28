@@ -383,7 +383,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
                 AddRow(row, separator, new RowStyle(SizeType.Absolute, Math.Max(1, h / 12)));
             }
 
-            Label name = new Label
+            Label name = new BoldLabel // bold name: BoldLabel draws a fake bold where the family has no bold face (board 361)
             {
                 AutoSize = true,
                 Font = _boldFont,

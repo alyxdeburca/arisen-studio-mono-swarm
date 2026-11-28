@@ -51,7 +51,7 @@ namespace ArisenStudio.Forms.Dashboard
             Margin = new Padding(0, 0, 0, pad);
             DoubleBuffered = true;
 
-            LabelTitle = new Label
+            LabelTitle = new ArisenStudio.Controls.BoldLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,

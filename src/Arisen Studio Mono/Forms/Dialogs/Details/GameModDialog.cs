@@ -465,7 +465,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
             _ = rowTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
             _ = rowTable.RowStyles.Add(new RowStyle(SizeType.Absolute, showSeparator ? _separatorHeight : 0F));
 
-            Label name = new Label
+            Label name = new BoldLabel // bold name: BoldLabel draws a fake bold where the family has no bold face (board 361)
             {
                 AutoSize = true,
                 UseMnemonic = false,

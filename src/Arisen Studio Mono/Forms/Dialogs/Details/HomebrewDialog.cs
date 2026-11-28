@@ -456,7 +456,7 @@ namespace ArisenStudio.Forms.Dialogs.Details
                 Visible = showSeparator
             };
 
-            Label name = new Label
+            Label name = new BoldLabel // bold name: BoldLabel draws a fake bold where the family has no bold face (board 361)
             {
                 AutoSize = true,
                 UseMnemonic = false,
