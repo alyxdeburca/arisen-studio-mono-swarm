@@ -63,7 +63,7 @@ namespace ArisenStudio.Tests.SelfCheck
             DataGridViewPaintParts withoutFocus = DarkGridRules.WithoutFocus(DataGridViewPaintParts.All);
             SelfCheckAssert.True((withoutFocus & DataGridViewPaintParts.Focus) == 0, "the focus cue is removed");
             SelfCheckAssert.True((withoutFocus & DataGridViewPaintParts.Background) != 0, "the background is still painted");
-            SelfCheckAssert.True((withoutFocus & DataGridViewPaintParts.Content) != 0, "the content is still painted");
+            SelfCheckAssert.True((withoutFocus & DataGridViewPaintParts.ContentForeground) != 0, "the cell text is still painted");
             SelfCheckAssert.Equal(DataGridViewPaintParts.None, DarkGridRules.WithoutFocus(DataGridViewPaintParts.None), "nothing in, nothing out");
         }
 

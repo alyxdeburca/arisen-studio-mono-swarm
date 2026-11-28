@@ -587,6 +587,12 @@ namespace ArisenStudio.Forms.Dialogs.Details
             FavoriteChanged?.Invoke(this, EventArgs.Empty);
         }
 
+        // Same as the other Details dialogs: a button caption or value shows '&' as itself, so each '&' is doubled.
+        private static string EscapeMnemonic(string text)
+        {
+            return (text ?? string.Empty).Replace("&", "&&");
+        }
+
         private void ButtonReport_Click(object sender, EventArgs e)
         {
             ReportIssueRequested?.Invoke(this, EventArgs.Empty);
