@@ -608,7 +608,8 @@ namespace ArisenStudio.Forms.Pages.Library
                     box.Combo = new DarkComboBox();
                     box.Combo.DropDownStyle = ComboBoxStyle.DropDownList;
                     box.Combo.SelectedIndexChanged += Filter_Changed;
-                    box.Caption = new Label();
+                    // Bold filter caption (windows-readme-game-mods.png: Game, Name, FW Type ... are bold). BoldLabel draws the heavier copy.
+                    box.Caption = new ArisenStudio.Controls.BoldLabel();
                     box.Caption.Text = T(def.CaptionKey, def.CaptionFallback);
                     filterBoxes.Add(box);
                     AddFilterCell(box.Caption, box.Combo, def.Width, def.Field);
@@ -625,7 +626,7 @@ namespace ArisenStudio.Forms.Pages.Library
 
                 if (layout.DateFilter)
                 {
-                    labelDate = new Label();
+                    labelDate = new ArisenStudio.Controls.BoldLabel();
                     labelDate.Text = T("MODIFIED_DATE", "Modified Date");
                     buttonDateMode = new Button();
                     buttonDateMode.Width = 36;
@@ -649,7 +650,7 @@ namespace ArisenStudio.Forms.Pages.Library
                 // (the old ImagePackagesFilterFileSizeType_Click only cycled the operator and did not search).
                 if (layout.SizeFilter)
                 {
-                    labelSize = new Label();
+                    labelSize = new ArisenStudio.Controls.BoldLabel();
                     labelSize.Text = T("FILE_SIZE", "File Size");
                     buttonSizeMode = new Button();
                     buttonSizeMode.Width = 36;
@@ -684,7 +685,7 @@ namespace ArisenStudio.Forms.Pages.Library
 
         private void AddTextFilter()
         {
-            labelTextFilter = new Label();
+            labelTextFilter = new ArisenStudio.Controls.BoldLabel();
             labelTextFilter.Text = T(layout.TextFilterKey, layout.TextFilterFallback);
             textFilter = new TextBox();
             textFilter.TextChanged += Filter_Changed;

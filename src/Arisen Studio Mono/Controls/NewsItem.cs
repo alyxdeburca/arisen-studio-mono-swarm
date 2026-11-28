@@ -48,7 +48,7 @@ namespace ArisenStudio.Controls
             Margin = new Padding(0, 0, 0, pad);
             DoubleBuffered = true;
 
-            LabelTitle = new Label
+            LabelTitle = new BoldLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,

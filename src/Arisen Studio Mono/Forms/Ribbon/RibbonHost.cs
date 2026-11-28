@@ -328,6 +328,15 @@ namespace ArisenStudio.Shell
                 {
                     g.DrawRectangle(pen, r.X, r.Y, r.Width - 1, r.Height - 1);
                 }
+
+                // CI run 48: single pixels were left at the bottom-right corner of each strip (about 2 px in from the edge). The
+                // corner is filled as a 2x2 block at the bottom, both sides, so no pixel of the frame is left.
+                using (SolidBrush brush = new SolidBrush(back))
+                {
+                    int bottom = r.Bottom - 2;
+                    g.FillRectangle(brush, r.Right - 3, bottom, 3, 2);
+                    g.FillRectangle(brush, r.X, bottom, 3, 2);
+                }
             }
         }
 

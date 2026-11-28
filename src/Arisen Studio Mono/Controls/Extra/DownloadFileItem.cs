@@ -96,7 +96,7 @@ namespace ArisenStudio.Controls
             Margin = new Padding(0);
             DoubleBuffered = true;
 
-            LabelName = NewLabel(nameFont);
+            LabelName = NewLabel(nameFont, true);
             LabelName.Anchor = AnchorStyles.Left;
             LabelFilesCount = NewLabel(null);
             LabelFilesCount.ForeColor = OldDarkSkin.MutedText;
@@ -291,14 +291,13 @@ namespace ArisenStudio.Controls
             }
         }
 
-        private static Label NewLabel(Font font)
+        // bold: the name label is bold (BoldLabel draws the fake bold when GDI+ has no bold face); the others are regular.
+        private static Label NewLabel(Font font, bool bold = false)
         {
-            Label label = new Label
-            {
-                AutoSize = true,
-                UseMnemonic = false,
-                Margin = Padding.Empty
-            };
+            Label label = bold ? new BoldLabel() : new Label();
+            label.AutoSize = true;
+            label.UseMnemonic = false;
+            label.Margin = Padding.Empty;
             if (font != null)
             {
                 label.Font = font;

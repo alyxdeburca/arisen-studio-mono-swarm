@@ -66,7 +66,7 @@ namespace ArisenStudio.Controls
             _crumbs.Controls.Add(_labelRegion);
 
             // UseMnemonic stays on for the name: the doubled "&&" in SetName then shows as one "&".
-            _labelName = new Label
+            _labelName = new BoldLabel
             {
                 AutoSize = true,
                 UseMnemonic = true,
@@ -346,11 +346,12 @@ namespace ArisenStudio.Controls
 
         private Label CreateLabel(Padding margin)
         {
+            // The breadcrumb is regular (windows-readme-mods-details.png: "Game Mods / ..." is not bold); only the name is bold.
             return new Label
             {
                 AutoSize = true,
                 UseMnemonic = false,
-                Font = _boldFont,
+                Font = this.Font,
                 Text = string.Empty,
                 Margin = margin,
                 // An AutoSize label with empty text measures 0 wide on Mono, and a zero-width control cannot be drawn

@@ -45,7 +45,7 @@ namespace ArisenStudio.Controls
             imageIcon.Margin = new Padding(0, 0, 0, pad);
             imageIcon.Visible = iconImage != null;
 
-            LabelTitle = new Label
+            LabelTitle = new BoldLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,

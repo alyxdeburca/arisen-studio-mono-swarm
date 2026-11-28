@@ -390,7 +390,17 @@ namespace ArisenStudio.Shell
             // narrow rectangle wrapped "Installed Files" and clipped "Dashboard" (CI run 16). One line, ellipsis if it is still too long.
             Font font = e.Node.NodeFont ?? _tree.Font;
             Rectangle textRect = new Rectangle(textLeft, e.Bounds.Top, Math.Max(0, width - textLeft - 4), e.Bounds.Height);
-            TextRenderer.DrawText(e.Graphics, e.Node.Text, font, textRect, fore, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
+            TextFormatFlags format = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis;
+            TextRenderer.DrawText(e.Graphics, e.Node.Text, font, textRect, fore, format);
+
+            // The group headings (General, Library) are bold in the Windows reference. A TreeView row cannot use the bold label
+            // path, and GDI+ bold does not render on this builder (CI run 45), so when the fake bold is in use the text is drawn
+            // a second time 1 px to the right. Row heights are unchanged.
+            if (!leaf && AppFonts.FakeBoldNeeded)
+            {
+                Rectangle shifted = new Rectangle(textRect.X + 1, textRect.Y, textRect.Width, textRect.Height);
+                TextRenderer.DrawText(e.Graphics, e.Node.Text, font, shifted, fore, format);
+            }
         }
 
         // Old NavigationMenu custom draw (MainWindow.cs:10612-10644): a separator line under the Dashboard and Settings items.

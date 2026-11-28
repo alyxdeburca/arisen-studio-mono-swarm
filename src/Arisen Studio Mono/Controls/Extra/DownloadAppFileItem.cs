@@ -241,7 +241,7 @@ namespace ArisenStudio.Controls
 
         private static Label NewLabel(Font font, bool fillWidth)
         {
-            Label label = new Label
+            Label label = new BoldLabel
             {
                 AutoSize = !fillWidth,
                 UseMnemonic = false,

@@ -34,7 +34,7 @@ namespace ArisenStudio.Controls
                 Text = "Title"
             };
 
-            LabelValue = new Label
+            LabelValue = new BoldLabel
             {
                 AutoSize = false,
                 AutoEllipsis = true,

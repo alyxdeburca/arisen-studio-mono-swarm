@@ -378,16 +378,28 @@ namespace ArisenStudio.Controls
             if (hasTitle && hasSubtitle)
             {
                 int half = area.Height / 2;
-                DrawString(g, title, titleFont, color, new Rectangle(area.X, area.Y, area.Width, half), centred);
+                DrawBoldString(g, title, titleFont, color, new Rectangle(area.X, area.Y, area.Width, half), centred);
                 DrawString(g, subtitle, Font, color, new Rectangle(area.X, area.Y + half, area.Width, area.Height - half), centred);
             }
             else if (hasTitle)
             {
-                DrawString(g, title, titleFont, color, area, centred);
+                DrawBoldString(g, title, titleFont, color, area, centred);
             }
             else
             {
                 DrawString(g, subtitle, Font, color, area, centred);
+            }
+        }
+
+        // Titles are bold. Where GDI+ draws no bold face (AppFonts.FakeBoldNeeded), the title is drawn a second time 1 px to the right.
+        private static void DrawBoldString(Graphics g, string text, Font font, Color color, Rectangle area, bool centred)
+        {
+            DrawString(g, text, font, color, area, centred);
+            if (AppFonts.FakeBoldNeeded)
+            {
+                Rectangle shifted = area;
+                shifted.Offset(1, 0);
+                DrawString(g, text, font, color, shifted, centred);
             }
         }
 

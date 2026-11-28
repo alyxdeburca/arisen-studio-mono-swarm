@@ -26,7 +26,7 @@ namespace ArisenStudio.Controls
             _nameFont = AppFonts.Bold(Font);
             int pad = Math.Max(2, Font.Height / 2);
 
-            _labelName = new Label
+            _labelName = new BoldLabel
             {
                 AutoSize = false,
                 AutoEllipsis = true,

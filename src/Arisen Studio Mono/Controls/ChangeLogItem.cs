@@ -49,7 +49,7 @@ namespace ArisenStudio.Controls
             DoubleBuffered = true;
             ResizeRedraw = true;
 
-            LabelVersion = new Label
+            LabelVersion = new BoldLabel
             {
                 AutoSize = true,
                 UseMnemonic = false,
