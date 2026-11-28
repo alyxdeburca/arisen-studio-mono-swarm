@@ -28,6 +28,9 @@ namespace ArisenStudio.Controls
         private readonly Button _closeButton;
         private readonly Button _headerClose;
         private readonly int _separatorHeight;
+
+        /// <summary>The colour of the header separator (see the constructor). Checked by VisualWaveA1Checks.</summary>
+        internal static readonly Color SeparatorColour = Color.Gainsboro;
         private Control _body;
         private bool _showSeparator = true;
         private string _closeText = "Close";
@@ -77,7 +80,8 @@ namespace ArisenStudio.Controls
             _separator = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = OldDarkSkin.Panel,
+                // The 1 px rule under the name: Gainsboro, as the old designer (GameMod :328) and the Windows capture (#DCDCDC, pixel 700,203).
+                BackColor = SeparatorColour,
                 Margin = Padding.Empty
             };
 

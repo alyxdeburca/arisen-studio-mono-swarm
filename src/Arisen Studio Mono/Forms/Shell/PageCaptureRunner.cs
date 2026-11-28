@@ -30,8 +30,8 @@ namespace ArisenStudio.Shell
     /// </summary>
     internal static class PageCaptureRunner
     {
-        private const int CaptureWidth = 1280;
-        private const int CaptureHeight = 800;
+        private const int CaptureWidth = 1558; // P0-2: the Windows references are 1558x858 (858 includes the OS title bar)
+        private const int CaptureHeight = 828;
 
         /// <summary>Captures one page and returns the process exit code: 0 on success, 1 on failure.</summary>
         /// <param name="key">A ShellPageKeys value. Anything else is rejected before the shell is created.</param>
@@ -180,6 +180,10 @@ namespace ArisenStudio.Shell
                 shell.PerformLayout();
                 Pump(shell);
                 Console.WriteLine("PAGE-CAPTURE-SCROLLBARS " + key + " " + ArisenStudio.Controls.NativeScrollBarSkin.Describe());
+
+                // CI diagnosis (grid corner block on the list pages): every DataGridView on the page with its child controls
+                // (type, bounds, Visible), and the header/row-header flags.
+                DumpGrids(shell, key);
 
                 // CI: ARISEN_RIBBON_TAB=Tools captures the page with the Tools ribbon tab selected (default: Home).
                 string ribbonTab = Environment.GetEnvironmentVariable("ARISEN_RIBBON_TAB");
@@ -500,6 +504,26 @@ namespace ArisenStudio.Shell
         }
 
         // Visible controls only, as PageCaptureHarness does.
+        private static void DumpGrids(Control parent, string key)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                DataGridView grid = child as DataGridView;
+                if (grid != null && grid.Visible)
+                {
+                    Console.WriteLine("PAGE-CAPTURE-GRID " + key + " " + Describe(grid) + " bounds=" + grid.Bounds + " headersVisible=" + grid.ColumnHeadersVisible
+                        + " rowHeadersVisible=" + grid.RowHeadersVisible + " rowHeadersWidth=" + grid.RowHeadersWidth + " topLeft=" + (grid.TopLeftHeaderCell == null ? "null" : "set")
+                        + " scrollBars=" + grid.ScrollBars + " columns=" + grid.Columns.Count + " rows=" + grid.Rows.Count);
+                    foreach (Control inner in grid.Controls)
+                    {
+                        Console.WriteLine("PAGE-CAPTURE-GRID-CHILD " + key + " " + inner.GetType().Name + " bounds=" + inner.Bounds + " visible=" + inner.Visible);
+                    }
+                }
+
+                DumpGrids(child, key);
+            }
+        }
+
         private static RibbonHost FindRibbonHost(Control parent)
         {
             foreach (Control child in parent.Controls)

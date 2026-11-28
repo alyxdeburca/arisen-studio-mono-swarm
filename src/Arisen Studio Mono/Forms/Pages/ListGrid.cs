@@ -56,6 +56,16 @@ namespace ArisenStudio.Forms.Pages
         /// <summary>Whether <see cref="RowClicked"/> is raised. Off by default; only the owner of a grid that needs it turns it on.</summary>
         public bool RaiseRowClicked { get; set; }
 
+        /// <summary>
+        /// Whether the column header row is shown. The library list pages hide it (the old game-mods grid has ShowColumnHeaders
+        /// false, MainWindow.Designer.cs:1377) and show their captions above the filters instead (VISUAL-ASSIGNMENTS L2).
+        /// </summary>
+        public bool ShowColumnHeaders
+        {
+            get { return grid.ColumnHeadersVisible; }
+            set { grid.ColumnHeadersVisible = value; }
+        }
+
         /// <summary>The user pulled a row out of the grid with the left button. The owner starts DoDragDrop.</summary>
         public event EventHandler ItemDragged;
 
@@ -68,12 +78,21 @@ namespace ArisenStudio.Forms.Pages
         public ListGrid()
         {
             grid.Dock = DockStyle.Fill;
+            // L6: no 1 px outline around the grid (the stock DataGridView border is a light 3D line on Mono).
+            grid.BorderStyle = BorderStyle.None;
             grid.ReadOnly = true;
             grid.AllowUserToAddRows = false;
             grid.AllowUserToDeleteRows = false;
             grid.AllowUserToResizeRows = false;
             grid.MultiSelect = false;
             grid.RowHeadersVisible = false;
+            // Row-header area and top-left corner (CI run 13: a white hatched block at the grid's top-left, over the first header
+            // cell). Even when hidden, the corner and row-header cells keep their default white style on the stock control; give
+            // them the list colours so nothing shows white. CI run 14 confirms the effect.
+            grid.RowHeadersDefaultCellStyle.BackColor = ListBack;
+            grid.RowHeadersDefaultCellStyle.SelectionBackColor = ListBack;
+            grid.TopLeftHeaderCell.Style.BackColor = ListHeader;
+            grid.TopLeftHeaderCell.Style.ForeColor = ListText;
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.AutoGenerateColumns = true;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;

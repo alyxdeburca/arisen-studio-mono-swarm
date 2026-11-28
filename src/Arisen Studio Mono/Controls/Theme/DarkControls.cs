@@ -33,9 +33,10 @@ namespace ArisenStudio.Controls
             return usable ? parentBack : ownBack;
         }
 
+        // A disabled box keeps the enabled border (a brighter disabled border would read as more active than the enabled box).
         public static Color BoxBorder(bool enabled)
         {
-            return enabled ? OldDarkSkin.Border : OldDarkSkin.Disabled;
+            return OldDarkSkin.Border;
         }
 
         public static Color Mark(bool enabled)

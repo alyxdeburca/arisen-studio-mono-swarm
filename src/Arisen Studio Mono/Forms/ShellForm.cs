@@ -64,8 +64,16 @@ namespace ArisenStudio.Shell
 
             // The old status bar was 34 px high (MainWindow.Designer.cs:7513, RibbonStatusBar Size 1654x34). Its labels were bold
             // Segoe UI 8.25 (Designer.cs:6788-6814); the font minimum of the Balthus skin (Controls/Theme) now applies instead.
-            _status = new StatusStrip { MinimumSize = new Size(0, 34) };
-            ToolStripStatusLabel headerStatus = new ToolStripStatusLabel("Status:") { Name = "StatusLabelHeaderStatus" };
+            // VISUAL-PLAN N1 (DASH-20, 21, 22): no sizing grip, no light border (the shared borderless renderer), the skin window
+            // colour, and 10 px before the first text. The texts are unchanged (text rule R-5).
+            _status = new StatusStrip
+            {
+                MinimumSize = new Size(0, 34),
+                SizingGrip = false,
+                Renderer = new RibbonHost.BorderlessRenderer(),
+                BackColor = ArisenStudio.Controls.OldDarkSkin.Window
+            };
+            ToolStripStatusLabel headerStatus = new ToolStripStatusLabel("Status:") { Name = "StatusLabelHeaderStatus", Margin = new Padding(10, 0, 0, 0) };
             // "Idling..." is the old app's idle text (STATUS_IDLING in en_US); "Status" was only the designer default.
             _statusText = new ToolStripStatusLabel("Idling...") { Name = "StatusLabelStatus", Spring = true, TextAlign = ContentAlignment.MiddleLeft };
             _connectionText = new ToolStripStatusLabel("Not Connected") { Name = "StatusLabelHeaderIsConnected" };

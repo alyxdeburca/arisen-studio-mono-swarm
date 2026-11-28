@@ -56,8 +56,13 @@ namespace ArisenStudio.Controls
         /// <summary>Rich text and web view background. ReportIssueDialog.Designer.cs:53.</summary>
         public static readonly Color DocumentBack = Color.FromArgb(38, 38, 38);
 
-        /// <summary>Disabled link text. MainWindow.Designer.cs:1848 (disabled tile text uses SystemColors.ControlDarkDark).</summary>
-        public static readonly Color Disabled = SystemColors.ControlDarkDark;
+        /// <summary>
+        /// Disabled text and glyphs on the dark surfaces. The old designer's disabled tile text is SystemColors.ControlDarkDark
+        /// (MainWindow.Designer.cs:1848), which resolves to about #454545 on Mono and is unreadable on the #2b2b2b buttons. This
+        /// colour (#8f8f8f) is about 4.3:1 on the input and panel colours (checked, VisualWaveA1Checks) and stays dimmer than Text.
+        /// Deviation from the designer, recorded in the changelog.
+        /// </summary>
+        public static readonly Color Disabled = Color.FromArgb(143, 143, 143);
 
         /// <summary>Button and grid borders. NOT in the old code: chosen to sit between Panel and Hover. Screenshot compare needed.</summary>
         public static readonly Color Border = Color.FromArgb(70, 70, 70);

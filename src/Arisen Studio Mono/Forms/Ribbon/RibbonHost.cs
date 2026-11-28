@@ -41,17 +41,20 @@ namespace ArisenStudio.Shell
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
             BackColor = OldDarkSkin.Panel;
 
-            // The content is added first so the docked tab row (added last) takes the top edge.
-            _content = new Panel { Dock = DockStyle.Fill, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+            // The content is one fixed row (Windows keeps the ribbon one row high): the groups of the selected tab sit side by side,
+            // and a page wider than the window scrolls sideways (AutoScroll) instead of wrapping. The row height covers a 32 px icon,
+            // two caption lines, the group caption and the horizontal scroll bar.
+            // Budget (VISUAL-PLAN R1 d): icon + two caption lines + group caption + the scroll bar, about 13% of the window height.
+            int ribbonRow = (32 + Font.Height * 2 + 4) + (Font.Height + 2) + 4 + SystemInformation.HorizontalScrollBarHeight;
+            _content = new Panel { Dock = DockStyle.Fill, AutoSize = false, AutoScroll = true, Height = ribbonRow };
             foreach (string tab in new[] { HomeTab, ToolsTab })
             {
                 FlowLayoutPanel page = new FlowLayoutPanel
                 {
-                    Dock = DockStyle.Fill,
+                    Dock = DockStyle.None,
                     AutoSize = true,
                     AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                    // Groups wrap to a second row when the window is narrower than the groups (CI run 10 cut Quick Settings at the edge).
-                    WrapContents = true,
+                    WrapContents = false,
                     FlowDirection = FlowDirection.LeftToRight,
                     Padding = new Padding(4, 2, 4, 2),
                     Margin = Padding.Empty,
@@ -128,17 +131,20 @@ namespace ArisenStudio.Shell
                 BackColor = BackColor,
                 // Room for a 32 px icon above two caption lines (CI run 13: the strips were 28 px, so the icons had no space). The
                 // minimum keeps the auto-sized strip at this height; the group caption sits under it.
-                MinimumSize = new Size(0, 32 + Font.Height * 2 + 16)
+                MinimumSize = new Size(0, 32 + Font.Height * 2 + 4),
+                Renderer = new BorderlessRenderer()
             };
 
             Label label = new Label
             {
                 Text = caption ?? string.Empty,
                 AutoSize = false,
-                Height = Font.Height + 4,
+                Height = Font.Height + 2,
                 TextAlign = ContentAlignment.MiddleCenter,
                 UseMnemonic = false,
                 Font = Font,
+                // The group titles are muted and share one y across groups (the strips have the same minimum height).
+                ForeColor = OldDarkSkin.TextMuted,
                 BackColor = BackColor
             };
 
@@ -188,16 +194,19 @@ namespace ArisenStudio.Shell
             _content.Controls.Add(selected);
             _content.ResumeLayout(true);
 
+            // The selected tab is bold and white; the other is muted (VISUAL-PLAN R2, windows-readme-dashboard.png).
             foreach (KeyValuePair<string, Button> button in _tabButtons)
             {
-                button.Value.Font = button.Key == tab ? _boldFont : Font;
+                bool selected = button.Key == tab;
+                button.Value.Font = selected ? _boldFont : Font;
+                button.Value.ForeColor = selected ? OldDarkSkin.Text : OldDarkSkin.TextMuted;
             }
 
-            // Windows: a thin underline under the active tab only (windows-readme-dashboard.png).
-            // The strip is always 2 px tall (a colour change, not a hide), so selecting a tab does not move the tab row.
+            // Windows: a 2 px blue (0,120,215) line under the active tab only. The strip is always 2 px tall (a colour change, not
+            // a hide), so selecting a tab does not move the tab row.
             foreach (KeyValuePair<string, Panel> underline in _tabUnderlines)
             {
-                underline.Value.BackColor = underline.Key == tab ? OldDarkSkin.Text : OldDarkSkin.Window;
+                underline.Value.BackColor = underline.Key == tab ? Color.FromArgb(0, 120, 215) : OldDarkSkin.Window;
             }
 
             _selectedTab = tab;
@@ -228,11 +237,28 @@ namespace ArisenStudio.Shell
             return cell;
         }
 
-        // A professional renderer without the strip's border line (the header strip only).
-        private sealed class BorderlessRenderer : ToolStripProfessionalRenderer
+        // A professional renderer with no strip border and no button outline (Windows: flat ribbon buttons). A button shows a
+        // fill only while it is pressed, selected or checked, so the outline the stock renderer draws (#b1b1b1 and #2c2c2c in
+        // the CI captures) is gone. Shared with the status strip (ShellForm).
+        internal sealed class BorderlessRenderer : ToolStripProfessionalRenderer
         {
             protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
             {
+            }
+
+            protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)
+            {
+                ToolStripButton button = e.Item as ToolStripButton;
+                bool active = e.Item.Selected || e.Item.Pressed || (button != null && button.Checked);
+                if (!active)
+                {
+                    return;
+                }
+
+                using (SolidBrush brush = new SolidBrush(e.Item.Pressed ? OldDarkSkin.Selection : OldDarkSkin.Hover))
+                {
+                    e.Graphics.FillRectangle(brush, new Rectangle(Point.Empty, e.Item.Size));
+                }
             }
         }
 

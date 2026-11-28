@@ -756,11 +756,14 @@ namespace ArisenStudio.Forms.Dialogs.Details
 
         private StatItem CreateStat(Padding margin)
         {
-            return new StatItem
+            StatItem item = new StatItem
             {
                 Dock = DockStyle.Fill,
                 Margin = margin
             };
+            // G3: muted regular label above, white bold value below (windows-readme-mods-details.png).
+            DetailStatStyle.Apply(item, Font, _valueFont);
+            return item;
         }
 
         private StatItem CreateFact(string key, string fallback, string value)

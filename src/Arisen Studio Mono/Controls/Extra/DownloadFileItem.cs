@@ -315,7 +315,8 @@ namespace ArisenStudio.Controls
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 UseVisualStyleBackColor = true,
                 Text = text,
-                Margin = new Padding(0, 0, 4, 0)
+                // Gap between the icon buttons: at least 10 px (plan G4, DIAG-12); was 4.
+                Margin = new Padding(0, 0, 12, 0)
             };
             button.Click += click;
             return button;

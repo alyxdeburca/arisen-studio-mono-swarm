@@ -351,8 +351,12 @@ namespace ArisenStudio.Shell
             ToolStripButton button = new ToolStripButton
             {
                 Name = id,
-                Text = WrapCaption(text),
+                // Group commands wrap onto two lines under the icon; header buttons stay on one line (Windows: "Support With a Donation").
+                Text = align == ActionAlign.Left ? WrapCaption(text) : text,
                 Image = RibbonIcons.Get(id),
+                // Tighter than the stock padding, so the four Home groups fit one row at 1288 px (CI run 14 wrapped the Help group).
+                Margin = new Padding(0),
+                Padding = new Padding(2, 0, 2, 0),
                 Alignment = align == ActionAlign.Left ? ToolStripItemAlignment.Left : ToolStripItemAlignment.Right
             };
             button.DisplayStyle = button.Image != null ? ToolStripItemDisplayStyle.ImageAndText : ToolStripItemDisplayStyle.Text;

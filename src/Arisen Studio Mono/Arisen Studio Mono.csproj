@@ -112,6 +112,7 @@
     <Compile Include="Forms\Dialogs\Details\HomebrewXboxDialog.cs" />
     <Compile Include="Forms\Dialogs\Details\ResourceDialog.cs" />
     <Compile Include="Forms\Dialogs\Details\DetailDialogRules.cs" />
+    <Compile Include="Forms\Dialogs\Details\DetailStatStyle.cs" />
     <Compile Include="Forms\Dialogs\Details\DownloadFilePicker.cs" />
     <Compile Include="Shims\Humanizer.cs" />
     <Compile Include="Runtime\StatusEventArgs.cs" />
@@ -412,6 +413,8 @@
     <Compile Include="Controls\Theme\DarkControls.cs" />
     <Compile Include="Controls\Theme\AppFonts.cs" />
     <Compile Include="Controls\Theme\DarkGridRules.cs" />
+    <Compile Include="Controls\Theme\SkinShapes.cs" />
+    <Compile Include="Controls\DarkComboBox.cs" />
     <Compile Include="Services\BootPluginsFile.cs" />
     <Compile Include="Services\Ps3ToolText.cs" />
     <Compile Include="Services\ConsolePaths.cs" />
@@ -572,6 +575,7 @@
     <Compile Include="Tests\SelfCheck\DecisionChecksBalthus.cs" />
     <Compile Include="Tests\SelfCheck\SkinIsolationChecks.cs" />
     <Compile Include="Tests\SelfCheck\ScreenFixChecks.cs" />
+    <Compile Include="Tests\SelfCheck\VisualWaveA1Checks.cs" />
     <Compile Include="Tests\SelfCheck\InstallRulesChecks.cs" />
     <Compile Include="Tests\SelfCheck\DownloadsTotalChecks.cs" />
     <Compile Include="Tests\SelfCheck\DecisionRowsChecks.cs" />

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 using ArisenStudio.Controls;
@@ -36,14 +37,14 @@ namespace ArisenStudio.Forms.Pages.Library
         private Func<string, string> localizer;
 
         private readonly ActionStrip strip = new ActionStrip();
-        // Toolbar box (old PanelGameModsActions, MainWindow.Designer.cs:1795-1804): 77 px high, fill 44,44,44; the DevExpress frame is
-        // a 1 px line (measured 64,64,64 on windows-readme-game-mods.png) with a 1 px ring of 32,32,32; the button strip sits 2 px in.
+        // Toolbar box (VISUAL-ASSIGNMENTS L1, plan MODS-01/02): a rounded #252525 strip with no outline, behind the icons, on the
+        // window colour. The old frame and ring lines are gone; the strip is inset by its corner radius so the rounding shows.
         private readonly Panel toolbarFrame = new Panel();
-        private readonly Panel toolbarRing = new Panel();
         private readonly Panel toolbarFill = new Panel();
-        private static readonly Color ToolbarFrameLine = Color.FromArgb(64, 64, 64);
-        private static readonly Color ToolbarRingColour = Color.FromArgb(32, 32, 32);
-        private static readonly Color ToolbarFillColour = Color.FromArgb(44, 44, 44);
+        private static readonly Color ToolbarFillColour = Color.FromArgb(37, 37, 37);
+        private const int ToolbarRadius = 6;
+        // Column captions above the filter editors (VISUAL-ASSIGNMENTS L2): bold, in the label colour of the skin.
+        private Font filterLabelFont;
         // A plain panel: the filter boxes are placed on their columns (PositionFilterRow); a flow panel would re-lay them out.
         private readonly Panel filterPanel = new Panel();
         private readonly ListGrid grid = new ListGrid();
@@ -71,6 +72,7 @@ namespace ArisenStudio.Forms.Pages.Library
         private sealed class FilterSlot
         {
             public Control Editor { get; set; }
+            public Label Label { get; set; }
             public LibraryField? Field { get; set; }
             public int Width { get; set; }
         }
@@ -202,7 +204,8 @@ namespace ArisenStudio.Forms.Pages.Library
             strip.ImageScalingSize = new Size(26, 26);
             filterPanel.Dock = DockStyle.Top;
             // Filter row: the filter boxes are 30 px tall in the screenshot (293-322 px), about 32 px at native size (round 13).
-            filterPanel.Height = 32;
+            // Caption row (18 px) above the editor row: the filter strip is 52 px, and the rows start under it (L2).
+            filterPanel.Height = 52;
             filterPanel.BackColor = OldDarkSkin.Panel; // Windows filter strip measures 44,44,44 (windows-readme-game-mods.png)
 
             labelCount.Dock = DockStyle.Bottom;
@@ -219,22 +222,23 @@ namespace ArisenStudio.Forms.Pages.Library
             // Fill first, edge-docked controls after it (the last control added is laid out first).
             // The "shown / total" count is not in the Windows list pages (CI run 7 showed "0 / 0" under the grid); the label is
             // kept only for its text and is not added to the page. Same rule as Downloads and Installed Files.
+            // L2: the Windows list pages show no column header row (ShowColumnHeaders false, old Designer.cs:1377); the bold
+            // names above the filters are the filter captions. The header colour (R-4) is then not visible on these pages.
+            grid.ShowColumnHeaders = false;
             Controls.Add(grid);
             Controls.Add(filterPanel);
+            // L1: rounded #252525 strip, no outline. The window colour behind the corners, the strip inset by the radius.
             strip.Dock = DockStyle.Fill;
             strip.BackColor = ToolbarFillColour;
             toolbarFill.Dock = DockStyle.Fill;
-            toolbarFill.BackColor = ToolbarFillColour;
+            toolbarFill.BackColor = OldDarkSkin.Window;
+            toolbarFill.Padding = new Padding(ToolbarRadius);
+            toolbarFill.Paint += PaintRoundedToolbar;
             toolbarFill.Controls.Add(strip);
-            toolbarRing.Dock = DockStyle.Fill;
-            toolbarRing.Padding = new Padding(1);
-            toolbarRing.BackColor = ToolbarRingColour;
-            toolbarRing.Controls.Add(toolbarFill);
             toolbarFrame.Dock = DockStyle.Top;
             toolbarFrame.Height = 77;
-            toolbarFrame.Padding = new Padding(1);
-            toolbarFrame.BackColor = ToolbarFrameLine;
-            toolbarFrame.Controls.Add(toolbarRing);
+            toolbarFrame.BackColor = OldDarkSkin.Window;
+            toolbarFrame.Controls.Add(toolbarFill);
             Controls.Add(toolbarFrame);
 
             ApplyButtonTexts();
@@ -474,6 +478,34 @@ namespace ArisenStudio.Forms.Pages.Library
         // A toolbar button as in the Windows list pages (windows-readme-game-mods.png): the old tile icon only (PageIcons, shared and
         // not disposed here). The caption stays as the tooltip and the accessible name (decision 7 reversed on the owner's visual
         // target, goal 2026-11-28). Without the embedded icon the button shows its text.
+        // Top of the editor row under the caption row (the caption row is 18 px at the top of the filter strip).
+        private const int FilterEditorTop = 20;
+
+        // L1: paints the rounded toolbar strip, a filled rounded rectangle in ToolbarFillColour on the window colour. No outline.
+        private static void PaintRoundedToolbar(object sender, PaintEventArgs e)
+        {
+            Panel panel = (Panel)sender;
+            Rectangle bounds = new Rectangle(0, 0, panel.Width - 1, panel.Height - 1);
+            using (GraphicsPath path = RoundedRectangle(bounds, ToolbarRadius))
+            using (SolidBrush brush = new SolidBrush(ToolbarFillColour))
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                e.Graphics.FillPath(brush, path);
+            }
+        }
+
+        private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
+        {
+            int d = radius * 2;
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(bounds.X, bounds.Y, d, d, 180, 90);
+            path.AddArc(bounds.Right - d, bounds.Y, d, d, 270, 90);
+            path.AddArc(bounds.Right - d, bounds.Bottom - d, d, d, 0, 90);
+            path.AddArc(bounds.X, bounds.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+
         private ToolStripButton AddToolbarButton(string id, string text, string iconFile, EventHandler onClick)
         {
             ToolStripButton button = strip.AddAction(id, text, PageIcons.Get(iconFile), onClick, ActionAlign.Left);
@@ -483,8 +515,8 @@ namespace ArisenStudio.Forms.Pages.Library
             {
                 button.DisplayStyle = ToolStripItemDisplayStyle.Image;
             }
-            // Spacing of the Windows toolbar: icons about 50 px apart (windows-readme-game-mods.png), so a 26 px icon with 12 px each side.
-            button.Padding = new Padding(12, 4, 12, 4);
+            // L1: 14 to 16 px between the icons (plan): 8 px each side of a 26 px icon, a 16 px gap.
+            button.Padding = new Padding(8, 4, 8, 4);
             return button;
         }
 
@@ -653,6 +685,18 @@ namespace ArisenStudio.Forms.Pages.Library
             slot.Editor = editor;
             slot.Field = field;
             slot.Width = width;
+            if (label != null)
+            {
+                // The caption sits above its editor, bold, as the Windows filter labels (LabelGameModsPS3Filter*, Designer.cs:1576-1791).
+                label.AutoSize = false;
+                label.UseMnemonic = false;
+                label.Font = filterLabelFont ?? (filterLabelFont = new Font(Font, FontStyle.Bold));
+                label.ForeColor = OldDarkSkin.Text;
+                label.BackColor = OldDarkSkin.Panel;
+                label.Height = 18;
+                filterPanel.Controls.Add(label);
+                slot.Label = label;
+            }
             filterSlots.Add(slot);
             filterPanel.Controls.Add(editor);
         }
@@ -679,11 +723,17 @@ namespace ArisenStudio.Forms.Pages.Library
                     unplaced.Add(slot);
                     continue;
                 }
-                slot.Editor.Top = 4;
+                slot.Editor.Top = FilterEditorTop;
                 slot.Editor.Left = rect.Left + 3;
                 if (slot.Width > 0)
                 {
                     slot.Editor.Width = Math.Max(40, rect.Width - 6);
+                }
+                if (slot.Label != null)
+                {
+                    slot.Label.Top = 2;
+                    slot.Label.Left = rect.Left + 3;
+                    slot.Label.Width = Math.Max(40, rect.Width - 6);
                 }
             }
 
@@ -691,8 +741,14 @@ namespace ArisenStudio.Forms.Pages.Library
             for (int i = unplaced.Count - 1; i >= 0; i--)
             {
                 Control editor = unplaced[i].Editor;
-                editor.Top = 4;
+                editor.Top = FilterEditorTop;
                 editor.Left = Math.Max(0, right - editor.Width);
+                if (unplaced[i].Label != null)
+                {
+                    unplaced[i].Label.Top = 2;
+                    unplaced[i].Label.Left = editor.Left;
+                    unplaced[i].Label.Width = editor.Width;
+                }
                 right = editor.Left - 4;
             }
         }
