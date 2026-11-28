@@ -67,7 +67,9 @@ namespace ArisenStudio.Shell
             // Old RibbonControlMain.ApplicationButtonText (MainWindow.cs:10378-10383): the console profile name sits top left,
             // above the tab headers (windows-readme-dashboard.png). Two rows: the name, then the tabs. Both AutoSize, so the
             // row grows to fit the name and nothing is clipped.
-            _profileName = new Label { AutoSize = true, Font = _boldFont, Margin = new Padding(8, 4, 8, 0), Text = string.Empty };
+            // The text is empty until a profile is chosen, and an empty AutoSize label is 0 px wide. The minimum keeps its cell a
+            // real size (CI page capture: 0x24 label), so the name is laid out and shows as soon as it has text.
+            _profileName = new Label { AutoSize = true, Font = _boldFont, Margin = new Padding(8, 4, 8, 0), Text = string.Empty, MinimumSize = new Size(1, Font.Height + 6) };
             TableLayoutPanel left = new TableLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 1, RowCount = 2, Margin = Padding.Empty };
             _ = left.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             _ = left.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -130,12 +132,28 @@ namespace ArisenStudio.Shell
                 Font = Font
             };
 
-            Panel separator = new Panel { Dock = DockStyle.Right, Width = 1, BackColor = OldDarkSkin.Border };
+            // The group is a two-column table: the commands and caption in an auto-sized column, and a 1 px separator column whose
+            // cell fills the full row height. (CI page capture: a docked-right panel gave the separator 1x0 and it was invisible.)
+            Panel body = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty };
+            body.Controls.Add(label);
+            body.Controls.Add(strip);
 
-            Panel group = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty };
-            group.Controls.Add(separator);
-            group.Controls.Add(label);
-            group.Controls.Add(strip);
+            Panel separator = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, BackColor = OldDarkSkin.Border };
+
+            TableLayoutPanel group = new TableLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                RowCount = 1,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            _ = group.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            _ = group.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 1F));
+            _ = group.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            group.Controls.Add(body, 0, 0);
+            group.Controls.Add(separator, 1, 0);
             page.Controls.Add(group);
             return strip;
         }
