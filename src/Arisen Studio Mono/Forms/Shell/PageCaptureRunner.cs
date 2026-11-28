@@ -440,7 +440,20 @@ namespace ArisenStudio.Shell
 
             using (Bitmap bitmap = new Bitmap(width, height))
             {
-                shell.DrawToBitmap(bitmap, new Rectangle(0, 0, width, height));
+                try
+                {
+                    shell.DrawToBitmap(bitmap, new Rectangle(0, 0, width, height));
+                }
+                catch (ArgumentException ex)
+                {
+                    // CI run 5: DrawToBitmap still throws GDI+ InvalidParameter for a child that is not zero-size. Fall back to the
+                    // pixels the form really painted on the (virtual) display: the shell is shown, so its screen rectangle is real.
+                    Console.WriteLine("PAGE-CAPTURE-FALLBACK DrawToBitmap failed (" + ex.Message + "); copying the screen rectangle instead");
+                    using (Graphics screen = Graphics.FromImage(bitmap))
+                    {
+                        screen.CopyFromScreen(shell.Location, Point.Empty, new Size(width, height));
+                    }
+                }
                 if (overlay != null && overlay.Width > 0 && overlay.Height > 0)
                 {
                     Point at = shell.PointToClient(overlay.PointToScreen(Point.Empty));
