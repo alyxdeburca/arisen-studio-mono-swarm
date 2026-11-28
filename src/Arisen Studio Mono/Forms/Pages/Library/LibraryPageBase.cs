@@ -234,7 +234,8 @@ namespace ArisenStudio.Forms.Pages.Library
             // renderer without the border; ActionStrip itself is not changed (Rivera's file).
             // Custom render mode: the strip paints only through this renderer, so no system edge is drawn. CI run 19 still showed a light
             // 1 px line on the strip's right and bottom edges (x 1551, y 238) with the default professional renderer.
-            strip.RenderMode = ToolStripRenderMode.Custom;
+            // Assigning Renderer switches RenderMode to Custom by itself; setting RenderMode = Custom first throws NotSupportedException
+            // on Mono ("Must set Renderer property before setting RenderMode to Custom": CI run 21, ten ShellForm.ShowPage checks failed).
             strip.Renderer = new NoOutlineToolStripRenderer();
             toolbarFill.Dock = DockStyle.Fill;
             toolbarFill.BackColor = OldDarkSkin.Window;
