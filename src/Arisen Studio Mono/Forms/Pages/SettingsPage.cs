@@ -116,7 +116,8 @@ namespace ArisenStudio.Forms.Pages
         private readonly List<ToggleBinding> toggles = new List<ToggleBinding>();
         private readonly List<PathBinding> paths = new List<PathBinding>();
         private readonly List<CaptionBinding> captions = new List<CaptionBinding>();
-        private readonly ComboBox comboLanguage = new ComboBox();
+        // CI run 23: the language combo was the stock cream drop-down. DarkComboBox has the same members (one for one).
+        private readonly DarkComboBox comboLanguage = new DarkComboBox();
         private readonly LinkLabel linkTranslate = new LinkLabel();
         private readonly Button buttonClearCache = new Button();
         private readonly Label labelDiscordNote = new Label();

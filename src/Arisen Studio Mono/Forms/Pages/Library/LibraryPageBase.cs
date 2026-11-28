@@ -79,7 +79,7 @@ namespace ArisenStudio.Forms.Pages.Library
         private TextBox textFilter;
         private Label labelTextFilter;
         private Button buttonDateMode;
-        private DateTimePicker pickerDate;
+        private DarkDatePicker pickerDate;
         private Label labelDate;
         private CompareMode dateMode = CompareMode.Equal;
         private Button buttonSizeMode;
@@ -631,8 +631,7 @@ namespace ArisenStudio.Forms.Pages.Library
                     buttonDateMode.Width = 36;
                     buttonDateMode.Text = PageUi.ModeText(dateMode);
                     buttonDateMode.Click += ButtonDateMode_Click;
-                    pickerDate = new DateTimePicker();
-                    pickerDate.Format = DateTimePickerFormat.Short;
+                    pickerDate = new DarkDatePicker();
                     pickerDate.ShowCheckBox = true;
                     pickerDate.Checked = false;
                     pickerDate.Width = 120;

@@ -452,6 +452,7 @@
     <Compile Include="Controls\Theme\DarkGridRules.cs" />
     <Compile Include="Controls\Theme\SkinShapes.cs" />
     <Compile Include="Controls\DarkComboBox.cs" />
+    <Compile Include="Controls\DarkDatePicker.cs" />
     <Compile Include="Controls\DarkButton.cs" />
     <Compile Include="Services\BootPluginsFile.cs" />
     <Compile Include="Services\Ps3ToolText.cs" />
@@ -623,6 +624,7 @@
     <Compile Include="Tests\SelfCheck\Ps4UsbCopyChecks.cs" />
     <Compile Include="Tests\SelfCheck\LibraryStatusFilterChecks.cs" />
     <Compile Include="Tests\SelfCheck\LibraryTransferStatusChecks.cs" />
+    <Compile Include="Tests\SelfCheck\DarkDatePickerChecks.cs" />
     <Compile Include="Tests\SelfCheck\OfflineNoticeRulesChecks.cs" />
     <Compile Include="Tests\SelfCheck\UpdateVersionNameChecks.cs" />
     <Compile Include="Tests\SelfCheck\DownloadsMissingFileChecks.cs" />

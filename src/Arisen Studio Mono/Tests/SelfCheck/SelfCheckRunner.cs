@@ -198,6 +198,7 @@ namespace ArisenStudio.Tests.SelfCheck
             ToolRuleChecks.AddTo(cases);
             LibraryStatusFilterChecks.AddTo(cases);
             LibraryTransferStatusChecks.AddTo(cases);
+            DarkDatePickerChecks.AddTo(cases);
             OfflineNoticeRulesChecks.AddTo(cases);
             UpdateVersionNameChecks.AddTo(cases);
             DownloadsMissingFileChecks.AddTo(cases);

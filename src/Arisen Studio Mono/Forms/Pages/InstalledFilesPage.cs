@@ -38,7 +38,7 @@ namespace ArisenStudio.Forms.Pages
         private readonly Button buttonFilesMode = new Button();
         private readonly NumericUpDown numberTotalFiles = new NumericUpDown();
         private readonly Button buttonDateMode = new Button();
-        private readonly DateTimePicker pickerDate = new DateTimePicker();
+        private readonly DarkDatePicker pickerDate = new DarkDatePicker();
         private readonly Label labelPlatform = new Label();
         private readonly Label labelCategory = new Label();
         private readonly Label labelName = new Label();
@@ -110,8 +110,7 @@ namespace ArisenStudio.Forms.Pages
             buttonDateMode.Click += ButtonDateMode_Click;
             // Old DateTimeInstalledFilesFilterInstalledOn (MainWindow.Designer.cs:4619-4652): MM/dd/yyyy, 110 x 33, the calendar button,
             // no value until a date is set. The check box stands for the old "Select..." null value.
-            pickerDate.Format = DateTimePickerFormat.Custom;
-            pickerDate.CustomFormat = "MM/dd/yyyy";
+            // DarkDatePicker shows MM/dd/yyyy itself (the old DisplayFormat).
             pickerDate.ShowCheckBox = true;
             pickerDate.Checked = false;
             // 110 px is the old width in Segoe UI; never narrower than the date text (see DownloadsPage).
